@@ -218,81 +218,23 @@ offensive play.
 }
 
 
-% ==========================================
-% 3. DATA PREPROCESSING
-% ==========================================
-
-\section{Data Preprocessing Techniques Applied}
-
-\guidance{
-Explain the procedures used to clean and prepare the
-datasets before exploratory analysis and model development.
-Describe the common preprocessing steps and any decisions
-made to ensure the quality and reliability of the data.
-}
-
-\subsection{Data Cleaning}
-
-\guidance{
-Describe the filtering and cleaning procedures applied
-to the original datasets. Explain how irrelevant
-observations, invalid records, and inconsistent values
-were handled.
-}
-
-\subsection{Feature Removal}
-
-\guidance{
-Identify features removed from the original datasets
-and explain why they were excluded. Discuss irrelevant
-variables, redundant features, highly correlated features,
-and variables that could introduce data leakage.
-}
-
-\subsection{Missing Value Handling}
-
-\guidance{
-Describe how missing values were identified and handled.
-Explain the imputation techniques used for numerical
-and categorical variables.
-}
-
-\subsection{Categorical Variable Encoding}
-
-\guidance{
-Explain how categorical variables were transformed
-into a format suitable for machine learning models.
-Describe the encoding methods used for different
-types of categorical features.
-}
-
-\subsection{Training and Testing Split}
-
-\guidance{
-Describe how observations were separated into training
-and testing datasets. Explain the splitting strategy,
-including how games were grouped to prevent information
-leakage between training and testing data.
-}
 
 
 % ==========================================
-% 4. CLASSIFICATION: PLAY SELECTION
+% 3. CLASSIFICATION: PLAY SELECTION
 % ==========================================
 
 \section{Classification: Play Selection}
-
-\guidance{
 This section focuses on predicting offensive play selection,
 where the response variable is whether a team chooses to
 Pass or Rush. The goal is to evaluate how accurately
 machine learning models can predict play selection using
 pre-snap game information and historical play characteristics.
-}
+
 
 
 % ------------------------------------------
-% 4.1 EXPLORATORY DATA ANALYSIS
+% 3.1 EXPLORATORY DATA ANALYSIS
 % ------------------------------------------
 
 \subsection{Exploratory Data Analysis}
@@ -305,104 +247,270 @@ features, relationships between predictors and the
 response variable, and correlation analysis.
 }
 
+% ------------------------------------------
+% 3.2 DATA PREPROCESSING
+% ------------------------------------------
+
+\subsection{Data Preprocessing}
+The same preprocessing was applied to classification data before fitting 
+any of the models.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Classification Feature Preprocessing by Data Type}
+\label{tab:classification_preprocessing}
+\begin{tabular}{p{0.20\textwidth} p{0.27\textwidth} p{0.43\textwidth}}
+\toprule
+\textbf{Data Type} & \textbf{Examples} & \textbf{Preprocessing Applied} \\
+\midrule
+Numeric
+& \texttt{distance}, \texttt{score\_diff}
+& Median imputation, missingness indicators, scaling \\
+
+Categorical
+& \texttt{down}, \texttt{period}
+& One-hot encoding \\
+
+Prior Calls
+& \texttt{prev\_call\_1/2/3}
+& Most-frequent imputation, missingness indicators, scaling or one-hot encoding \\
+
+Binary
+& \texttt{is\_home}, \texttt{red\_zone}
+& Passthrough \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Feature Preparation.}
+The classification models use the pre-snap features
+selected during exploratory data analysis. Predictors
+were separated into three groups: numerical, categorical,
+and binary features. This allowed different preprocessing
+techniques to be applied according to each feature's
+data type.
+
+\medskip
+\noindent\textbf{Missing Value Treatment.}
+Several features contained missing values because
+historical information was not always available.
+For example, previous play characteristics were
+unavailable at the beginning of a game, while team
+historical pass rates were unavailable when no
+previous games existed.
+
+Missing numerical values were replaced using the
+median of the training data, while missing binary
+values were replaced using the most frequent value. Median imputation was 
+chosen because the median is less sensitive to extreme values that may be 
+found in the data. Missingness indicators were also added to identify
+observations where values were originally unavailable.
+This allowed the models to retain potentially useful
+information about the absence of historical data.
+
+
+\medskip
+\noindent\textbf{Categorical Encoding and Numerical Scaling.}
+Categorical features were transformed using one-hot
+encoding, allowing the models to use categorical
+information without imposing an artificial numerical
+ordering. Numerical features were standardized using
+StandardScaler so that they were on comparable scales. 
+Binary features were kept as is.
+
+\medskip
+\noindent\textbf{Preprocessing Pipeline.}
+Preprocessing steps were used with \texttt{scikit-learn Pipeline} and 
+were fit using training data
+only and reapplied within each cross-validation fold.
+This prevented any data leakage.
+
+\medskip
+\noindent\textbf{Training and Testing Split.}
+To evaluate model performance on previously unseen
+games, the dataset was divided into training and testing
+sets based on game order. The first 10 games for each
+team were used for training, while the final 3 games
+for each team were reserved for testing. This resulted
+in 1,395 training plays across 20 games and 378 testing
+plays across 6 games.
+
+Splitting by game ensured that plays from the same
+game did not appear in both the training and testing
+sets, reducing the potential for data leakage and
+providing a more realistic evaluation of model
+performance on future games.
+
+
+
 
 % ------------------------------------------
-% 4.2 MODELING TECHNIQUES
+% 3.3 MODELING TECHNIQUES
 % ------------------------------------------
 
 \subsection{Modeling Techniques Chosen}
 
-\guidance{
-Introduce the classification models used in the study.
-Describe the general approach behind each model and
-the methodology used to predict offensive play selection.
-}
-
 \subsubsection{Null Model}
 
 \modelreason{
-Provides a baseline by always predicting the majority
-class, allowing more sophisticated models to be evaluated
-against a simple prediction strategy.
+The Null Model establishes a baseline for evaluating
+whether more complex models provide meaningful
+improvements over simply predicting the majority class.
 }
 
 \modeldescription{
-Describe how the model predicts the most frequent
-class in the training dataset.
+The model always predicts the majority class in the
+training data, regardless of the input features.
+For this training dataset, it predicts every play
+as a rush. This provides a baseline against which
+the performance of the other classification models
+can be compared.
 }
+
 
 \subsubsection{Logistic Regression}
 
 \modelreason{
-Provides a simple and interpretable approach to binary
-classification, allowing the influence of individual
-features on play selection to be examined.
+Logistic Regression was selected as a simple, interpretable
+model for binary classification. It provides insight
+into how individual game situations influence the
+likelihood of a pass and establishes a more
+informative baseline than the Null Model.
 }
 
 \modeldescription{
-Describe how logistic regression estimates the probability
-of a Pass or Rush play using a linear combination
-of predictor variables.
+Logistic Regression models the probability of a play
+being a pass using a logistic function. It combines the input
+features using learned coefficients and applies a
+logistic (sigmoid) function to convert the resulting
+value into a probability between 0 and 1. The model
+then uses a classification threshold to assign each
+play to either the Pass or Rush class. Each coefficient represents the 
+relationship between a feature and the log-odds of a pass, holding the other
+features constant. Positive coefficients increase the predicted
+likelihood of a pass, while negative coefficients
+decrease it. The predicted probabilities are then used
+to classify each play as either a pass or a rush. 
+This makes Logistic Regression useful not only for
+predicting play selection but also for interpreting
+which game situations are associated with passing
+tendencies.
 }
 
 \subsubsection{Lasso Logistic Regression}
 
 \modelreason{
-Introduces L1 regularization to reduce overfitting and
-perform automatic feature selection by shrinking
-less important coefficients toward zero.
+Lasso Logistic Regression was selected to evaluate
+whether regularization could improve model performance
+and reduce overfitting by identifying the most
+informative predictors. It also provides a way to
+simplify the model by removing less influential features.
 }
 
 \modeldescription{
-Describe the logistic regression model with an L1
-penalty and explain how regularization affects
-the model coefficients.
+Lasso Logistic Regression is an extension of Logistic
+Regression that applies an L1 regularization penalty
+to the model's coefficients. This penalty shrinks coefficients, some even down 
+to zero, effectively removing those features from the model. 
+This approach can help reduce
+overfitting and improve generalization to unseen data.
+It also provides insight into which pre-snap features
+contribute most to predicting whether an offense will
+pass or rush.
 }
 
 \subsubsection{Random Forest Classifier}
 
 \modelreason{
-Provides a more complex ensemble approach that can
-capture nonlinear relationships and interactions
-between predictors that simpler linear models may miss.
+Random Forest was selected to capture nonlinear
+relationships and interactions between pre-snap
+features that may not be captured by linear models.
+It also provides a way to evaluate feature importance
+and identify which game situations are most useful
+for predicting play selection.
 }
 
 \modeldescription{
-Describe how the model combines predictions from
-multiple decision trees to classify offensive plays.
+Random Forest is an ensemble classification method
+that combines predictions from multiple decision trees.
+Each tree is trained on a different sample of the
+training data and considers a random subset of features
+when making splits. The model assigns the final class
+based on the majority vote across all tree decisions.
+
+Unlike Logistic Regression, Random Forest does not
+assume a linear relationship between the input features
+and the likelihood of a pass. It can capture more
+complex patterns and interactions between variables,
+such as how down and distance may jointly influence
+play selection. The model can also calculate feature
+importance scores, which help identify the predictors
+that contribute most.
+}
+
+\subsubsection{Gradient Boosting Classifier}
+
+\modelreason{
+Gradient Boosting was selected to explore whether
+an ensemble of sequentially trained decision trees
+could improve play-selection predictions. Like Random
+Forest, it can capture nonlinear relationships and
+interactions, but uses a different
+approach to combining trees.
+}
+
+\modeldescription{
+Gradient Boosting is an ensemble classification method
+that builds decision trees sequentially, with each
+new tree focusing on correcting errors made by the
+previous trees. The model gradually improves its predictions 
+by adding trees that address patterns the existing model hasn't
+captured.
+
+This approach allows the model to capture complex,
+nonlinear relationships and interactions among
+pre-snap features. For this project, it can identify
+combinations of game situations, such as down,
+distance, and score differential, that are associated
+with a greater likelihood of a pass or rush. The
+number of trees, tree depth, and learning rate
+control the model's complexity and how much each
+new tree contributes to the overall prediction.
 }
 
 \subsubsection{Three-Layer Neural Network Classifier}
 
 \modelreason{
-Explores whether a more flexible model can identify
-complex patterns and relationships in the data
-that traditional classification models may not capture.
+A three-layer Neural Network was selected to explore
+whether a more flexible model could improve
+classification performance by learning complex
+patterns and relationships among the pre-snap
+features.
 }
 
 \modeldescription{
-Describe the network architecture, hidden layers,
-activation functions, and training approach.
+The 3L Neural Network consists 
+of an input layer, one hidden layer, and an output
+layer. The input layer receives the pre-snap features,
+while the hidden layer learns patterns and relationships
+among the features. The output layer estimates the
+probability of a play being a pass or rush.
+
+The model uses an activation function in the hidden
+layer to capture nonlinear relationships between
+features. Hyperparameters were tuned using
+game-grouped cross-validation, including the hidden
+layer size, activation function, $\alpha$ (L2
+regularization strength), and maximum number of
+iterations. These parameters control the network's
+complexity, learning behavior, and regularization.
 }
 
 
-% ------------------------------------------
-% 4.3 MODEL SELECTION
-% ------------------------------------------
-
-\subsection{Explanation of Model Selection}
-
-\guidance{
-Explain how the classification models were selected
-from the available modeling techniques. Discuss the
-differences in model complexity, interpretability,
-and predictive capabilities. Explain how the selected
-models provide a meaningful comparison of approaches.
-}
-
 
 % ------------------------------------------
-% 4.4 FEATURE SELECTION
+% 3.4 FEATURE SELECTION
 % ------------------------------------------
 
 \subsection{Feature Selection}
@@ -438,7 +546,7 @@ features contribute most to predicting play selection.
 
 
 % ------------------------------------------
-% 4.5 REPORTING OF RESULTS
+% 3.5 REPORTING OF RESULTS
 % ------------------------------------------
 
 \subsection{Reporting of Results}
@@ -502,7 +610,7 @@ differences to potential variations in offensive tendencies.
 }
 
 % ------------------------------------------
-% 4.6 INTERPRETATION
+% 3.6 INTERPRETATION
 % ------------------------------------------
 
 \subsection{Interpretation of Results}
@@ -520,7 +628,7 @@ what the findings reveal about offensive tendencies.
 \subsubsection{Influential Features and Offensive Tendencies}
 
 % ------------------------------------------
-% 4.7 EXTENDED ANALYSIS
+% 3.7 EXTENDED ANALYSIS
 % ------------------------------------------
 
 \subsection{Extended Analysis: Team-Specific Comparisons}
@@ -533,7 +641,7 @@ notable differences in predictive performance and
 the features associated with each team's play selection.
 }
 % ==========================================
-% 5. REGRESSION: PPA
+% 4. REGRESSION: PPA
 % ==========================================
 
 \section{Regression: Predicted Points Added (PPA)}
@@ -549,7 +657,7 @@ most influential in those predictions.
 
 
 % ------------------------------------------
-% 5.1 EXPLORATORY DATA ANALYSIS
+% 4.1 EXPLORATORY DATA ANALYSIS
 % ------------------------------------------
 
 \subsection{Exploratory Data Analysis}
@@ -561,9 +669,48 @@ histograms, boxplots, scatterplots, simple regression
 analysis, correlation analysis, and outlier examination.
 }
 
+% ------------------------------------------
+% 4.2 DATA PREPROCESSING
+% ------------------------------------------
+
+\subsection{Data Preprocessing}
+
+\guidance{
+Describe the preprocessing steps applied to prepare
+the regression dataset for modeling. Discuss
+feature transformations, missing value treatment,
+categorical variable encoding, and any additional
+preprocessing required by the regression models.
+}
+
+\subsubsection{Feature Preparation}
+
+\guidance{
+Describe the final predictors used for regression,
+including any features removed, transformed, or
+engineered specifically for the regression task.
+}
+
+\subsubsection{Missing Values and Categorical Variables}
+
+\guidance{
+Explain how missing values were handled and how
+categorical predictors were encoded. Describe any
+scaling or transformations applied to numerical features.
+}
+
+\subsubsection{Training and Testing Split}
+
+\guidance{
+Describe how the data was divided into training and
+testing sets. Explain the game-based split and how
+it prevents plays from the same game appearing in
+both datasets.
+}
+
 
 % ------------------------------------------
-% 5.2 MODELING TECHNIQUES
+% 4.3 MODELING TECHNIQUES
 % ------------------------------------------
 
 \subsection{Modeling Techniques Chosen}
@@ -643,7 +790,7 @@ activation functions, and training approach.
 
 
 % ------------------------------------------
-% 5.3 MODEL SELECTION
+% 4.4 MODEL SELECTION
 % ------------------------------------------
 
 \subsection{Explanation of Model Selection}
@@ -658,7 +805,7 @@ linear and nonlinear relationships.
 
 
 % ------------------------------------------
-% 5.4 FEATURE SELECTION
+% 4.5 FEATURE SELECTION
 % ------------------------------------------
 
 \subsection{Feature Selection}
@@ -688,7 +835,7 @@ predictions.
 
 
 % ------------------------------------------
-% 5.5 REPORTING OF RESULTS
+% 4.6 REPORTING OF RESULTS
 % ------------------------------------------
 
 \subsection{Reporting of Results}
@@ -751,7 +898,7 @@ predictors have the greatest influence on PPA predictions.
 
 
 % ------------------------------------------
-% 5.6 INTERPRETATION
+% 4.7 INTERPRETATION
 % ------------------------------------------
 
 \subsection{Interpretation of Results}
@@ -766,7 +913,7 @@ of the findings.
 
 
 % ==========================================
-% 6. RECOMMENDATIONS OF STUDY
+% 5. RECOMMENDATIONS OF STUDY
 % ==========================================
 
 \section{Recommendations of Study}
@@ -813,19 +960,6 @@ including additional teams and seasons, new features,
 alternative modeling techniques, and opportunities
 for further analysis.
 }
-
-
-% ==========================================
-% REFERENCES
-% ==========================================
-
-\newpage
-
-\begin{thebibliography}{99}
-
-% Add references here.
-
-\end{thebibliography}
 
 
 \end{document}
