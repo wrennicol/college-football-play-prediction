@@ -36,13 +36,13 @@
 \contentsline {subsection}{\numberline {3.6}Interpretation of Results}{16}{subsection.3.6}%
 \contentsline {subsubsection}{\numberline {3.6.1}Model Performance}{16}{subsubsection.3.6.1}%
 \contentsline {subsubsection}{\numberline {3.6.2}Influential Features and Offensive Tendencies}{17}{subsubsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.7}Extended Analysis: Team-Specific Comparisons}{18}{subsection.3.7}%
+\contentsline {subsection}{\numberline {3.7}Extended Analysis: Team-Specific Comparisons}{17}{subsection.3.7}%
 \contentsline {subsubsection}{\numberline {3.7.1}Model Performance}{18}{subsubsection.3.7.1}%
 \contentsline {subsubsection}{\numberline {3.7.2}Feature Importance}{19}{subsubsection.3.7.2}%
-\contentsline {section}{\numberline {4}Regression: Predicted Points Added (PPA)}{20}{section.4}%
+\contentsline {section}{\numberline {4}Regression: Predicted Points Added (PPA)}{19}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Exploratory Data Analysis}{20}{subsection.4.1}%
 \contentsline {subsection}{\numberline {4.2}Data Preprocessing}{20}{subsection.4.2}%
-\contentsline {subsubsection}{\numberline {4.2.1}Feature Preparation}{21}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.1}Feature Preparation}{20}{subsubsection.4.2.1}%
 \contentsline {subsubsection}{\numberline {4.2.2}Missing Values and Categorical Variables}{21}{subsubsection.4.2.2}%
 \contentsline {subsubsection}{\numberline {4.2.3}Training and Testing Split}{21}{subsubsection.4.2.3}%
 \contentsline {subsection}{\numberline {4.3}Modeling Techniques Chosen}{22}{subsection.4.3}%
@@ -55,7 +55,7 @@
 \contentsline {subsection}{\numberline {4.4}Feature Selection}{25}{subsection.4.4}%
 \contentsline {subsubsection}{\numberline {4.4.1}Features Eliminated}{26}{subsubsection.4.4.1}%
 \contentsline {subsubsection}{\numberline {4.4.2}Feature Importance}{26}{subsubsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.5}Reporting of Results}{27}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.5}Reporting of Results}{26}{subsection.4.5}%
 \contentsline {subsubsection}{\numberline {4.5.1}Experimental Setup}{27}{subsubsection.4.5.1}%
 \contentsline {subsubsection}{\numberline {4.5.2}Evaluation Metrics}{27}{subsubsection.4.5.2}%
 \contentsline {subsubsection}{\numberline {4.5.3}Model Performance Comparison}{28}{subsubsection.4.5.3}%

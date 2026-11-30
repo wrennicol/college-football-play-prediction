@@ -217,6 +217,10 @@ INPUT ../reports/figures/classification_nn_roc_curve.png
 INPUT ../reports/figures/classification_nn_roc_curve.png
 INPUT /usr/local/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmbx8.tfm
 INPUT /usr/local/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
+INPUT ../reports/figures/classification_lr_permutation_importance.png
+INPUT ../reports/figures/classification_lr_permutation_importance.png
+INPUT ../reports/figures/classification_lr_permutation_importance.png
+INPUT ../reports/figures/classification_lr_permutation_importance.png
 INPUT ../reports/figures/classification_lasso_permutation_importance.png
 INPUT ../reports/figures/classification_lasso_permutation_importance.png
 INPUT ../reports/figures/classification_lasso_permutation_importance.png
