@@ -34,7 +34,7 @@
 
 \onehalfspacing
 
-\graphicspath{{reports/figures/}}
+\graphicspath{{../reports/figures/}}
 \setlength{\emergencystretch}{2em}
 
 \hypersetup{
@@ -1269,48 +1269,43 @@ of the findings.
 
 \section{Recommendations of Study}
 
-\guidance{
-Bring together the findings from both modeling tasks
-and discuss their potential applications to college
-football. Translate the analytical results into
-practical recommendations for coaches and analysts.
-}
-
 \subsection{Classification Recommendations}
+Down in the strongest predictor for offensive play selection. It ranked first in the logistic regression, lasso, random forest, and neural network models, and third in gradient boosting. In addition to down, distance, short yardage, and remaining time also ranked high among models. There are two situations to pay high attention to:
 
-\guidance{
-Discuss how classification findings could help coaches
-identify offensive tendencies, anticipate play selection,
-and recognize game situations where play calling
-may be more predictable.
-}
+\begin{itemize}
+    \item \textbf{Third and long.} In the training data, teams passed 77\% of the time on third down with 7 or more yards to go, compared with 28\% on third down with 0 to 3 yards. Defenses can expect a pass in the first case, and offenses should recognize it as a situation where they are predictable.
+    \item \textbf{Large leads.} With a margin of 28 or more points in the second half, the pass rate fell to 31\%, compared with 45\% in all other plays.
+\end{itemize}
+
+The models should be used for probabilities, not for sources of determining what play is coming next. The models are not statistically different from one another, so it is better to use them for preparation rather than calling plays.
 
 \subsection{Regression Recommendations}
+The models explain very little of the variation in PPA: the best test $R^2$ is 0.036 (neural network), and the quadratic model does no better than the Null Model. This means that our findings need to be used with caution.
 
-\guidance{
-Discuss how regression findings could help coaches
-understand factors associated with offensive performance
-and identify game situations related to higher or
-lower PPA.
-}
+In the linear model, third-down plays had an average PPA 0.50 higher than first-down plays ($p = 0.002$), red-zone plays were 0.32 higher ($p = 0.031$), and field position had a small but significant effect ($p = 0.017$). These are the situations where it may be worth examining play design further.
 
 \subsection{Limitations}
+\begin{itemize}
+    \item \textbf{Small data.} The data cover two teams, one season and a test set of 378 plays from six games. Uncertainty is large, and the results may not generalize to other teams, seasons or levels of competition. We responded by tuning with game-grouped cross-validation, averaging the neural network over 10 random starts, and reporting bootstrap intervals instead of single scores.
+    \item \textbf{Limited information.} The models use only pre-snap features from play-by-play data. Formation, personnel, tempo and defensive alignment are not
+    available, and opponent tendencies could not be built.
+    \item \textbf{Classification.} Test AUC is at most 0.68, the random forest overfits, and the differences between
+    models are within sampling noise.
+    \item \textbf{Regression.} PPA is hard to predict from pre-snap information (best $R^2$ of about 0.036). We compared every model with a mean-only Null
+    Model and report the low $R^2$ as a finding about the data, not as a modeling error.
+    \item \textbf{Labels and splitting.} Plays erased by penalties, timeouts and kicks were dropped, and sacks were counted as passes because the call was a
+    pass. Games were split by game order with no plays shared between training and test, so the test results are honest, but a different set of test games could
+    give different numbers.
+\end{itemize}
 
-\guidance{
-Discuss limitations related to the datasets, sample size,
-number of teams and seasons, feature availability,
-modeling approaches, and generalizability of the results.
-Address limitations specific to both modeling tasks.
-}
 
 \subsection{Future Improvements}
-
-\guidance{
-Identify potential improvements to the study,
-including additional teams and seasons, new features,
-alternative modeling techniques, and opportunities
-for further analysis.
-}
+\begin{itemize}
+    \item \textbf{More teams and seasons.} This would help the most. It would narrow the uncertainty, allow opponent tendencies to be built, and show whether patterns hold across teams.
+    \item \textbf{New features.} Formation, personnel groupings, tempo and defensive alignment would add information that play-by-play data does not have.
+    \item \textbf{Team-specific models.} With more data, compare team-specific models against a combined model.
+    \item \textbf{More flexible models.} Sequence models of drive history may be worth trying once there is enough data to support them.
+\end{itemize}
 
 
 \end{document}
