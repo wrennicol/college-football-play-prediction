@@ -1,42 +1,74 @@
 {
-  "best_params": {
-    "max_depth": 8,
-    "max_features": "sqrt",
-    "min_samples_leaf": 1
+  "overall": {
+    "best_params": {
+      "max_depth": 8,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1
+    },
+    "cv_roc_auc": 0.6991374137408124,
+    "train_metrics": {
+      "Accuracy": 0.8652329749103943,
+      "Precision": 0.9121756487025948,
+      "Recall": 0.7603993344425957,
+      "F1 Score": 0.8294010889292196,
+      "ROC AUC": 0.9553305364275326,
+      "Log loss": 0.46023017268501576,
+      "Brier": 0.1431775018563918
+    },
+    "test_metrics": {
+      "Accuracy": 0.6640211640211641,
+      "Precision": 0.6220472440944882,
+      "Recall": 0.5,
+      "F1 Score": 0.5543859649122806,
+      "ROC AUC": 0.6790851553509781,
+      "Log loss": 0.6310788325486512,
+      "Brier": 0.22031602227956637
+    },
+    "test_accuracy_ci95": [
+      0.6125,
+      0.7257142857142858
+    ],
+    "test_auc_ci95": [
+      0.6296671374890067,
+      0.7371362366250938
+    ],
+    "tuning_seconds": 17.7,
+    "single_fit_seconds": 0.72
   },
-  "cv_roc_auc": 0.6991797164105302,
-  "train_metrics": {
-    "Accuracy": 0.864516129032258,
-    "Precision": 0.9103585657370518,
-    "Recall": 0.7603993344425957,
-    "F1 Score": 0.828649138712602,
-    "ROC AUC": 0.9555924843983788,
-    "Log loss": 0.46002758156101675,
-    "Brier": 0.1430786792214988
+  "georgia": {
+    "best_params": {
+      "max_depth": 5,
+      "max_features": 0.5,
+      "min_samples_leaf": 1
+    },
+    "cv_roc_auc": 0.7140501646511063,
+    "test_metrics": {
+      "Accuracy": 0.6,
+      "Precision": 0.52,
+      "Recall": 0.4588235294117647,
+      "F1 Score": 0.4875,
+      "ROC AUC": 0.6255882352941177,
+      "Log loss": 0.6613780535435938,
+      "Brier": 0.23412813231118312
+    }
   },
-  "test_metrics": {
-    "Accuracy": 0.6666666666666666,
-    "Precision": 0.626984126984127,
-    "Recall": 0.5,
-    "F1 Score": 0.5563380281690141,
-    "ROC AUC": 0.6786536248561565,
-    "Log loss": 0.6312946094905848,
-    "Brier": 0.2204087860087597
+  "indiana": {
+    "best_params": {
+      "max_depth": 8,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1
+    },
+    "cv_roc_auc": 0.6411689670294864,
+    "test_metrics": {
+      "Accuracy": 0.6763005780346821,
+      "Precision": 0.6888888888888889,
+      "Recall": 0.4246575342465753,
+      "F1 Score": 0.5254237288135594,
+      "ROC AUC": 0.7382191780821917,
+      "Log loss": 0.6155642698207433,
+      "Brier": 0.21295211192595864
+    }
   },
-  "test_accuracy_ci95": [
-    0.6125,
-    0.7307857142857143
-  ],
-  "test_auc_ci95": [
-    0.6285211736801429,
-    0.7371596012864421
-  ],
-  "auc_diff_vs_logistic_ci95": [
-    -0.02328966521106235,
-    0.04413137804141254
-  ],
   "n_estimators": 500,
-  "tuning_seconds": 23.3,
-  "single_fit_seconds": 0.6,
   "random_state": 42
 }
