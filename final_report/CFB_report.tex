@@ -1,4 +1,3 @@
-
 \documentclass[12pt]{article}
 
 % ==========================================
@@ -34,6 +33,9 @@
 % ==========================================
 
 \onehalfspacing
+
+\graphicspath{{reports/figures/}}
+\setlength{\emergencystretch}{2em}
 
 \hypersetup{
     colorlinks=true,
@@ -163,59 +165,121 @@ do not necessarily establish which plays will produce the best outcomes.
 
 \section{Collection and Description of Datasets}
 
-\guidance{
-Describe the datasets used in the study, their sources,
-and how they relate to the research questions. Explain
-why multiple datasets were included and how they
-contribute to the overall analysis.
-}
-
 \subsection{Data Sources and Collection}
+The data came from the College Football Data (CFBD) API (\url{https://collegefootballdata.com}), which provides the play-by-play records of FBS games. Requests were made to the \texttt{/plays} endpoint for last year's regular season, 2025, weeks 1 through 16. We selected two teams of interest, the University of Georgia and Indiana University. Each request returns every play for their game that week, including both the team of interest's offensive plays and their opponents' plays. Using two teams can provide consistency for predictive patterns.
 
-\guidance{
-Identify the source of the data and explain how the
-datasets were obtained. Describe the collection process
-and the teams, games, and seasons represented.
-}
+Each team had 13 regular season games in the data, with combined 26 games and 4,416 raw plays (2,228 rows from the Georgia requests and 2,188 from the Indiana
+requests). Only real play calls that were made by the target teams were kept. Table~\ref{tab:cleaning} shows how many rows remained after each cleaning step.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Rows remaining after each cleaning step}
+\label{tab:cleaning}
+\begin{tabular}{p{0.62\textwidth} r}
+\toprule
+\textbf{Step} & \textbf{Rows} \\
+\midrule
+Raw rows (both teams, both sides of the ball) & 4,416 \\
+Focus team's offense only & 2,385 \\
+Plays labeled as a run or a pass & 1,792 \\
+Minus kneel-downs, spikes and two-point tries & 1,776 \\
+Minus overtime plays & 1,773 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Penalties, timeouts, punts, kickoffs, field goals and end-of-period rows were not play calls and were dropped. Plays that were dropped because of penalties are a known limitation. Overtime plays were removed since it has different rules and clock. Plays were put in true game order by drive number and then play number.
 
 \subsection{Dataset Overview}
+The final dataset used for modeling contains 1,773 plays from 26 games, with an average of 68 plays per game. Each row of the dataset is one offensive play with 25 pre-snap features, and two outcome variables (pass/run, PPA). Identifiers were used only for grouping and reference. After exploratory analysis, 24 features were kept for modeling.
 
-\guidance{
-Summarize the size, structure, and contents of each dataset.
-Include the number of observations, variables, and any
-relevant descriptive statistics.
-}
+The first 10 games for each team form the training set and the last 3 games for each team form the testing set. This leaves us with 1,395 training plays from 20 games and 378 test plays from 6 games. Table~\ref{tab:dataset_overview} summarizes the data by team and split.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Plays, games and pass rate by team and split}
+\label{tab:dataset_overview}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Team} & \textbf{Split} & \textbf{Games} & \textbf{Plays} & \textbf{Pass rate} \\
+\midrule
+Georgia & Training & 10 & 709 & 44.3\% \\
+Georgia & Test & 3 & 205 & 41.5\% \\
+Indiana & Training & 10 & 686 & 41.8\% \\
+Indiana & Test & 3 & 173 & 42.2\% \\
+\midrule
+Both & Training & 20 & 1,395 & 43.1\% \\
+Both & Test & 6 & 378 & 41.8\% \\
+Both & All & 26 & 1,773 & 42.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two teams are similar in pass rate even in different game situations. Indiana led by an average of 14.9 points on training plays compared with 4.7 for
+Georgia.
 
 \subsection{Feature Descriptions}
+All of the predictors describe information known before the snap. Features that are built with earlier plays exclude the current play. No outcome of a current play enters the prediction. Table~\ref{tab:features} groups the 25 candidate features by type.
 
-\guidance{
-Describe the predictor variables available in the datasets.
-Organize features into categories such as game situation,
-score and time, recent play history, and team tendencies.
-Explain what each feature represents.
-}
+Some features are missing due to the nature of the plays. For example the first offensive play of the game will have no history features. This also follow with for a first game there are no team tendencies yet, which is why they are missing for 165 of the 1,395 training plays. Team and opponent names, game and drive identifiers, and the clock and kickoff time were not used as predictors. Outcome columns (\texttt{yardsGained}, \texttt{ppa}, \texttt{playType} and the play description) were kept only as targets or for reading individual rows.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Candidate pre-snap features}
+\label{tab:features}
+\begin{tabular}{p{0.17\textwidth} p{0.31\textwidth} p{0.42\textwidth}}
+\toprule
+\textbf{Group} & \textbf{Feature} & \textbf{Description} \\
+\midrule
+Down, distance and field position
+& \texttt{down} & Current down (1 to 4); categorical \\
+& \texttt{distance} & Yards needed for a first down \\
+& \texttt{yardsToGoal} & Yards from the offense to the end zone \\
+& \texttt{red\_zone} & 1 if 20 or fewer yards from the end zone \\
+& \texttt{goal\_to\_go} & 1 if the distance is at least the yards to the goal line \\
+& \texttt{short\_yardage} & 1 if 2 or fewer yards are needed \\
+& \texttt{long\_yardage} & 1 if 8 or more yards are needed  \\
+\midrule
+Score and time
+& \texttt{score\_diff} & Offense score minus opponent score before the snap \\
+& \texttt{period} & Quarter (1 to 4); categorical \\
+& \texttt{sec\_left\_half} & Seconds left in the current half \\
+& \texttt{sec\_left\_game} & Seconds left in regulation \\
+& \texttt{two\_minute} & 1 in the last two minutes of the 2nd or 4th quarter \\
+& \texttt{trailing\_late} & 1 if trailing in the 4th quarter \\
+& \texttt{is\_home} & 1 if the offense is the home team \\
+\midrule
+Recent play history
+& \texttt{prev\_call\_1/2/3} & Whether each of the previous three plays in the game was a pass (1) or run (0) \\
+& \texttt{prev\_yards} & Yards gained on the previous play \\
+& \texttt{prev\_same\_drive} & 1 if the previous play was in the same drive \\
+& \texttt{drive\_play\_num} & Position of the play within its drive \\
+& \texttt{first\_play\_of\_game} & 1 for the first play of the game \\
+& \texttt{pass\_rate\_last5} & Share of passes in the previous five plays \\
+& \texttt{pass\_rate\_game\_so\_far} & Share of passes earlier in the game \\
+\midrule
+Team tendencies
+& \texttt{team\_prior\_pass\_rate} & Team's pass rate in earlier games only \\
+& \texttt{team\_prior\_\allowbreak pass\_rate\_down} & Same, computed separately for the current down \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \subsection{Response Variables}
 
-\guidance{
-Introduce the target variable associated with each of
-the two modeling tasks.
-}
-
 \subsubsection{Classification: Play Selection}
+The target for classification is \texttt{is\_pass}, which is 1 when it is a pass and 0 for a run. Pass completions, incompletions, passing touchdowns, sacks and interceptions are labeled as passes, and rushes and rushing touchdowns as runs. Sacks and interceptions count as passes because the offense's decision was to throw, regardless of the result. Fumble recoveries, which can follow a run, a pass or a sack, were labeled from the play description and checked by hand.
 
-\guidance{
-Describe the binary response variable representing
-offensive play selection (Pass or Rush).
-}
+Of the 1,773 plays, 759 are passes (42.8\%) and 1,014 are runs (57.2\%). In the training set 601 of 1,395 plays are passes (43.1\%), and in the test set 41.8\% are passes. A model that always predicts a run is correct on 56.9\% of
+training plays and 58.2\% of test plays; this is the Null Model that every classifier must beat.
 
 \subsubsection{Regression: Predicted Points Added (PPA)}
-
-\guidance{
-Describe PPA as the continuous response variable used
-to measure the predicted point contribution of an
-offensive play.
-}
+The regression target is \texttt{ppa}, the Predicted Points Added value for each play, which measures the change in the offense's expected scoring caused by the play. It is known only after the play, so it is used as a target and never as a feature. One training play has no PPA value, leaving 1,394 training plays and all 378 test plays. On the training
+plays PPA has a mean of 0.283, a median of 0.075 and a standard deviation of 1.346, and ranges from $-7.22$ to 6.60. The mean PPA of the test plays is 0.242.
 
 
 
@@ -238,14 +302,64 @@ pre-snap game information and historical play characteristics.
 % ------------------------------------------
 
 \subsection{Exploratory Data Analysis}
+All of the analysis was only used for the training plays, so the test games could not influence any decision making.
 
-\guidance{
-Examine the distribution of Pass and Rush plays and
-investigate how game situations relate to offensive
-play selection. Include visualizations of relevant
-features, relationships between predictors and the
-response variable, and correlation analysis.
-}
+\paragraph{Class balance \& Team differences.}
+43.1\% of plays are passes: 44.3\% for Georgia and 41.8\%
+for Indiana in the training set (Figure~\ref{fig:overview}). Both teams run more than they pass, and a single game is noisy for a team's tendency since the pass rate in training games varies from 33.8\% to 58.0\%. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{01_overview_teams.png}
+\caption{Class balance by team, pass rate by down, and pass rate by training game.}
+\label{fig:overview}
+\end{figure}
+
+\paragraph{Down \& distance.}
+Down has the most dominant trend over the plays. The training pass rate is 40.8\% on first down, 40.1\% on second down, 54.2\% on third down and 46.2\% on fourth down. Distance matters most on third down (Figure~\ref{fig:downdist}): with 0 to 3 yards to go teams pass 28\% of the time, while with 7 or more yards to go they pass 77\% of the time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{05_pass_rate_down_by_distance.png}
+\caption{Training pass rate by down and yards to go. Cells with fewer than 10 plays show only the count.}
+\label{fig:downdist}
+\end{figure}
+
+\paragraph{Time \& score.}
+It was found that teams pass less in the second half, the pass rate is 48.8\% and 50.4\% in the first and second quarters but 38.1\% and 35.2\% in the third and fourth. Score follows a similar trend. Teams that are leading pass on 39.4\% of plays, tied teams on 47.0\% and trailing teams on 49.3\%. In blowouts, which is a lead or deficit of 28 or more points by the second half, the pass rate falls to 31.3\% from 44.8\% in all other plays. Since Indiana led by more points on average, this could explain the differences in decisions.
+
+\paragraph{Individual features.}
+No single feature is strong. Each numeric and binary feature was scored separately on its ROC AUC of using the feature directly to separate passes from runs (0.5 indicates no separation). Figure~\ref{fig:boxplots} shows this, pass and run plays overlap heavily, with the largest differences in distance, time remaining, and score differential. 
+
+\begin{table}[H]
+\small
+\centering
+\caption{Strongest single-feature ROC AUC for pass versus run (training plays)}
+\label{tab:univar}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Feature} & \textbf{AUC} & \textbf{Higher values point to} \\
+\midrule
+\texttt{sec\_left\_game} & 0.565 & Pass \\
+\texttt{score\_diff} & 0.435 & Run \\
+\texttt{prev\_yards} & 0.442 & Run \\
+\texttt{prev\_call\_2} & 0.555 & Pass \\
+\texttt{distance} & 0.552 & Pass \\
+\texttt{pass\_rate\_last5} & 0.551 & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{04_boxplots_by_play_call.png}
+\caption{Continuous features for run and pass plays (training plays).}
+\label{fig:boxplots}
+\end{figure}
+
+\paragraph{Correlation and feature selection.}
+\texttt{distance} and \texttt{long\_yardage} had a correlation of $r = 0.83$. \texttt{long\_yardage} is a threshold of \texttt{distance}, so it was removed,
+leaving 24 features. No feature had zero variance or more than 30\% missing values.
 
 % ------------------------------------------
 % 3.2 DATA PREPROCESSING
@@ -551,54 +665,107 @@ features contribute most to predicting play selection.
 
 \subsection{Reporting of Results}
 
-\guidance{
-Present the experimental setup and classification
-performance of each model. Include evaluation metrics,
-comparison tables, and visualizations to communicate
-the results of the analysis.
-}
 
 \subsubsection{Experimental Setup}
+All models were trained on the  1,395 plays from the 20 training games and evaluated once on the 378 plays from the six held-out games. Hyperparameters were chosen with five-fold cross-validation grouped by game and scored by ROC AUC, so every validation fold held only games the model had not seen. Table~\ref{tab:search} shows the search spaces and the selected settings for the three models.
 
-\guidance{
-Describe model configurations, hyperparameter tuning,
-cross-validation procedures, and the evaluation process.
-Include sufficient detail to allow the experiments
-to be reproduced.
-}
+\begin{table}[H]
+\footnotesize
+\centering
+\caption{Hyperparameter search for the random forest, gradient boosting and neural network}
+\label{tab:search}
+\begin{tabular}{p{0.11\textwidth} p{0.34\textwidth} p{0.09\textwidth} p{0.24\textwidth} p{0.08\textwidth}}
+\toprule
+\textbf{Model} & \textbf{Values searched} & \textbf{Settings} & \textbf{Selected} & \textbf{CV AUC} \\
+\midrule
+Random forest
+& Max depth 3, 5, 8, none; min.\ leaf size 1, 5, 10, 20; features per split $\sqrt{p}$ or half; 500 trees
+& 32 & Depth 8, leaf size 1, $\sqrt{p}$ features & 0.699 \\
+Gradient boosting
+& Depth 2, 3, 4; learning rate 0.03, 0.06; 100, 200, 300 rounds; min.\ leaf size 20, 40, 80; L2 penalty 1, 10
+& 108 & Depth 2, rate 0.06, 100 rounds, leaf size 40, L2 1 & 0.705 \\
+Neural network
+& Hidden nodes 4, 8, 16, 32; ReLU or tanh; $\alpha$ 0.001, 0.01, 0.1, 1; 25, 50, 100, 200, 400 epochs
+& 160 & 16 nodes, tanh, $\alpha = 0.1$, 200 epochs & 0.713 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsubsection{Evaluation Metrics}
-
-\guidance{
-Define and explain the classification metrics used
-to evaluate model performance, including accuracy,
-precision, recall, F1-score, and ROC-AUC.
-}
+Pass is the positive class and predictions use a probability threshold of 0.5. Accuracy is how often the model correctly predict whether the offense passes or rushes. Precision is when the model predicts a pass, how often is it right. Recall is how many of the actual passing plays the model successfully identifies. F1 score is how well the model balance precision and recall. ROC AUC measures how well the model distinguishes between pass and rush. Log loss and the Brier score measures the quality of the predicted probabilities themselves, lower is better in this case. Because 58.2\% of test plays are runs, accuracy alone is a weak metric and ROC AUC was used to select models.
 
 \subsubsection{Model Performance Comparison}
+\begin{table}[H]
+\footnotesize
+\centering
+\caption{Test-set performance (378 plays, 6 games)}
+\label{tab:class_results}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} & \textbf{Log loss} & \textbf{Brier} \\
+\midrule
+Null Model & 0.582 & 0.000 & 0.000 & 0.000 & -- & -- & -- \\
+Logistic regression  & 0.659 & 0.636 & 0.430 & 0.513 & 0.672 & 0.632 & 0.220 \\
+Lasso regression  & 0.638 & 0.593 & 0.424 & 0.495 & 0.653 & -- & -- \\
+Random forest & 0.667 & 0.627 & 0.500 & 0.556 & 0.679 & 0.631 & 0.220 \\
+Gradient boosting & 0.635 & 0.591 & 0.411 & 0.485 & 0.671 & 0.634 & 0.221 \\
+Neural network (mean of 10 starts) & 0.639 & 0.587 & 0.460 & 0.516 & 0.666 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\guidance{
-Present a table comparing the performance of all
-classification models on the held-out test dataset.
-Compare each model against the Null baseline.
-}
-
+Table~\ref{tab:class_results} compares the models on the six test games. Every model beats the Null Model's accuracy of 0.582, but not by much. Random forest performed the best of all of the models. 
 \subsubsection{ROC Curve Analysis}
+Figure~\ref{fig:roc} shows ROC curves on the test games. The AUC values of 0.666 to 0.679 mean that a randomly chosen pass is ranked above a randomly chosen run about two times out of three.
 
-\guidance{
-Present and compare ROC curves to evaluate how well
-the models distinguish between Pass and Rush plays
-across different classification thresholds.
-}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{classification_rf_roc_curve.png}
+\caption{Random forest, gradient boosting and logistic regression}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{classification_nn_roc_curve.png}
+\caption{Neural network (single run) and logistic regression}
+\end{subfigure}
+\caption{ROC curves on the six test games.}
+\label{fig:roc}
+\end{figure}
 
 \subsubsection{Classification Feature Importance}
+Down, distance and time remaining are among the five most important features for all three models. \texttt{short\_yardage} ranks highly for the forest and the network, and \texttt{team\_prior\_pass\_rate\_down} for the forest and gradient boosting.
+\begin{table}[H]
+\footnotesize
+\centering
+\caption{Top five features by permutation importance (drop in test ROC AUC)}
+\label{tab:class_fi}
+\begin{tabular}{p{0.07\textwidth} p{0.27\textwidth} p{0.27\textwidth} p{0.27\textwidth}}
+\toprule
+\textbf{Rank} & \textbf{Random forest} & \textbf{Gradient boosting} & \textbf{Neural network} \\
+\midrule
+1 & \texttt{down} (0.027) & \texttt{distance} (0.056) & \texttt{down} (0.052) \\
+2 & \texttt{team\_prior\_\allowbreak pass\_rate\_down} (0.020) & \texttt{sec\_left\_game} (0.040) & \texttt{distance} (0.027) \\
+3 & \texttt{distance} (0.017) & \texttt{down} (0.029) & \texttt{pass\_rate\_last5} (0.025) \\
+4 & \texttt{sec\_left\_game} (0.016) & \texttt{yardsToGoal} (0.014) & \texttt{short\_yardage} (0.023) \\
+5 & \texttt{short\_yardage} (0.015) & \texttt{team\_prior\_\allowbreak pass\_rate\_down} (0.012) & \texttt{sec\_left\_game} (0.017) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\guidance{
-Present visualizations and measurements of feature
-importance for the classification models. Compare
-which predictors have the greatest influence on
-model predictions.
-}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{classification_rf_permutation_importance.png}
+\caption{Random forest}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{classification_nn_permutation_importance.png}
+\caption{Neural network}
+\end{subfigure}
+\caption{Permutation importance on the test games.}
+\end{figure}
 
 \subsubsection{Team-Specific Comparisons}
 
@@ -614,14 +781,6 @@ differences to potential variations in offensive tendencies.
 % ------------------------------------------
 
 \subsection{Interpretation of Results}
-
-\guidance{
-Interpret the classification results and discuss
-how accurately offensive play selection can be predicted.
-Identify the most influential features, compare model
-performance against the Null baseline, and discuss
-what the findings reveal about offensive tendencies.
-}
 
 \subsubsection{Model Performance}
 
