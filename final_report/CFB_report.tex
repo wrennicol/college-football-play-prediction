@@ -1,0 +1,806 @@
+
+\documentclass[12pt]{article}
+
+% ==========================================
+% PACKAGES
+% ==========================================
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% Mathematics
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Formatting and colors
+\usepackage{xcolor}
+\usepackage{tocloft}
+
+% References and hyperlinks
+\usepackage{natbib}
+\usepackage{hyperref}
+
+% ==========================================
+% DOCUMENT FORMATTING
+% ==========================================
+
+\onehalfspacing
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Remove page numbers from table of contents
+\cftpagenumbersoff{section}
+\cftpagenumbersoff{subsection}
+\cftpagenumbersoff{subsubsection}
+
+% Formatting for section guidance
+\newcommand{\guidance}[1]{
+    \par\smallskip
+    {\small\textit{#1}}
+    \par\medskip
+}
+
+% Formatting for model selection rationale
+\newcommand{\modelreason}[1]{
+    \par\smallskip
+    {\footnotesize\textbf{Reason for Choosing This Model:} #1}
+    \par\smallskip
+}
+
+% Formatting for model descriptions
+\newcommand{\modeldescription}[1]{
+    \par
+    {\small\textbf{Model Description:} #1}
+    \par\medskip
+}
+
+% ==========================================
+% DOCUMENT
+% ==========================================
+
+\begin{document}
+
+% ==========================================
+% TITLE PAGE
+% ==========================================
+
+\begin{titlepage}
+    \centering
+
+    \vspace*{1.5in}
+
+    {\LARGE \textbf{Predicting Play Selection and
+    Outcomes in College Football}\par}
+
+    \vspace{0.5in}
+
+    {\large Data Science and Machine Learning II
+    Term Project\par}
+
+    \vspace{0.75in}
+
+    {\large
+    Gracyn Kim \\
+    Wren Nicol \\
+    Shachin Chakraborty \\
+    Abrar Chowdhury
+    \par}
+
+    \vfill
+
+    {\large
+    University of Georgia \\
+    November 2026
+    \par}
+
+\end{titlepage}
+
+
+% ==========================================
+% TABLE OF CONTENTS
+% ==========================================
+
+\tableofcontents
+
+\newpage
+
+
+% ==========================================
+% 1. PROBLEM STATEMENT
+% ==========================================
+
+\section{Problem Statement}
+
+\guidance{
+Introduce the problem being investigated and explain its
+relevance to college football. Establish the purpose of the
+study and the value of using predictive analytics to
+understand offensive play selection and performance.
+}
+
+\subsection{Background and Motivation}
+
+\guidance{
+Discuss how offensive play calling is influenced by game
+situations such as down, distance, score, and time remaining.
+Explain how identifying patterns in play selection and
+offensive outcomes could provide useful information
+for coaches and analysts.
+}
+
+\subsection{Research Questions}
+
+\guidance{
+Present the primary research questions guiding the study.
+Address both the ability to predict offensive play selection
+(Pass vs. Rush) and the ability to predict Predicted Points
+Added (PPA). Also identify which features contribute most
+to each prediction task.
+}
+
+
+% ==========================================
+% 2. COLLECTION AND DESCRIPTION OF DATASETS
+% ==========================================
+
+\section{Collection and Description of Datasets}
+
+\guidance{
+Describe the datasets used in the study, their sources,
+and how they relate to the research questions. Explain
+why multiple datasets were included and how they
+contribute to the overall analysis.
+}
+
+\subsection{Data Sources and Collection}
+
+\guidance{
+Identify the source of the data and explain how the
+datasets were obtained. Describe the collection process
+and the teams, games, and seasons represented.
+}
+
+\subsection{Dataset Overview}
+
+\guidance{
+Summarize the size, structure, and contents of each dataset.
+Include the number of observations, variables, and any
+relevant descriptive statistics.
+}
+
+\subsection{Feature Descriptions}
+
+\guidance{
+Describe the predictor variables available in the datasets.
+Organize features into categories such as game situation,
+score and time, recent play history, and team tendencies.
+Explain what each feature represents.
+}
+
+\subsection{Response Variables}
+
+\guidance{
+Introduce the target variable associated with each of
+the two modeling tasks.
+}
+
+\subsubsection{Classification: Play Selection}
+
+\guidance{
+Describe the binary response variable representing
+offensive play selection (Pass or Rush).
+}
+
+\subsubsection{Regression: Predicted Points Added (PPA)}
+
+\guidance{
+Describe PPA as the continuous response variable used
+to measure the predicted point contribution of an
+offensive play.
+}
+
+
+% ==========================================
+% 3. DATA PREPROCESSING
+% ==========================================
+
+\section{Data Preprocessing Techniques Applied}
+
+\guidance{
+Explain the procedures used to clean and prepare the
+datasets before exploratory analysis and model development.
+Describe the common preprocessing steps and any decisions
+made to ensure the quality and reliability of the data.
+}
+
+\subsection{Data Cleaning}
+
+\guidance{
+Describe the filtering and cleaning procedures applied
+to the original datasets. Explain how irrelevant
+observations, invalid records, and inconsistent values
+were handled.
+}
+
+\subsection{Feature Removal}
+
+\guidance{
+Identify features removed from the original datasets
+and explain why they were excluded. Discuss irrelevant
+variables, redundant features, highly correlated features,
+and variables that could introduce data leakage.
+}
+
+\subsection{Missing Value Handling}
+
+\guidance{
+Describe how missing values were identified and handled.
+Explain the imputation techniques used for numerical
+and categorical variables.
+}
+
+\subsection{Categorical Variable Encoding}
+
+\guidance{
+Explain how categorical variables were transformed
+into a format suitable for machine learning models.
+Describe the encoding methods used for different
+types of categorical features.
+}
+
+\subsection{Training and Testing Split}
+
+\guidance{
+Describe how observations were separated into training
+and testing datasets. Explain the splitting strategy,
+including how games were grouped to prevent information
+leakage between training and testing data.
+}
+
+
+% ==========================================
+% 4. CLASSIFICATION: PLAY SELECTION
+% ==========================================
+
+\section{Classification: Play Selection}
+
+\guidance{
+This section focuses on predicting offensive play selection,
+where the response variable is whether a team chooses to
+Pass or Rush. The goal is to evaluate how accurately
+machine learning models can predict play selection using
+pre-snap game information and historical play characteristics.
+}
+
+
+% ------------------------------------------
+% 4.1 EXPLORATORY DATA ANALYSIS
+% ------------------------------------------
+
+\subsection{Exploratory Data Analysis}
+
+\guidance{
+Examine the distribution of Pass and Rush plays and
+investigate how game situations relate to offensive
+play selection. Include visualizations of relevant
+features, relationships between predictors and the
+response variable, and correlation analysis.
+}
+
+
+% ------------------------------------------
+% 4.2 MODELING TECHNIQUES
+% ------------------------------------------
+
+\subsection{Modeling Techniques Chosen}
+
+\guidance{
+Introduce the classification models used in the study.
+Describe the general approach behind each model and
+the methodology used to predict offensive play selection.
+}
+
+\subsubsection{Null Model}
+
+\modelreason{
+Provides a baseline by always predicting the majority
+class, allowing more sophisticated models to be evaluated
+against a simple prediction strategy.
+}
+
+\modeldescription{
+Describe how the model predicts the most frequent
+class in the training dataset.
+}
+
+\subsubsection{Logistic Regression}
+
+\modelreason{
+Provides a simple and interpretable approach to binary
+classification, allowing the influence of individual
+features on play selection to be examined.
+}
+
+\modeldescription{
+Describe how logistic regression estimates the probability
+of a Pass or Rush play using a linear combination
+of predictor variables.
+}
+
+\subsubsection{Lasso Logistic Regression}
+
+\modelreason{
+Introduces L1 regularization to reduce overfitting and
+perform automatic feature selection by shrinking
+less important coefficients toward zero.
+}
+
+\modeldescription{
+Describe the logistic regression model with an L1
+penalty and explain how regularization affects
+the model coefficients.
+}
+
+\subsubsection{Random Forest Classifier}
+
+\modelreason{
+Provides a more complex ensemble approach that can
+capture nonlinear relationships and interactions
+between predictors that simpler linear models may miss.
+}
+
+\modeldescription{
+Describe how the model combines predictions from
+multiple decision trees to classify offensive plays.
+}
+
+\subsubsection{Three-Layer Neural Network Classifier}
+
+\modelreason{
+Explores whether a more flexible model can identify
+complex patterns and relationships in the data
+that traditional classification models may not capture.
+}
+
+\modeldescription{
+Describe the network architecture, hidden layers,
+activation functions, and training approach.
+}
+
+
+% ------------------------------------------
+% 4.3 MODEL SELECTION
+% ------------------------------------------
+
+\subsection{Explanation of Model Selection}
+
+\guidance{
+Explain how the classification models were selected
+from the available modeling techniques. Discuss the
+differences in model complexity, interpretability,
+and predictive capabilities. Explain how the selected
+models provide a meaningful comparison of approaches.
+}
+
+
+% ------------------------------------------
+% 4.4 FEATURE SELECTION
+% ------------------------------------------
+
+\subsection{Feature Selection}
+
+\guidance{
+Explain the process used to identify the most relevant
+predictors for classification. Discuss the features
+considered, removed, or selected during model development.
+}
+
+\subsubsection{Features Eliminated}
+
+\guidance{
+Identify features removed before model development
+and explain the reasoning behind their removal.
+}
+
+\subsubsection{Lasso Feature Selection}
+
+\guidance{
+Discuss the features eliminated through L1 regularization
+and the resulting feature set retained by the model.
+}
+
+\subsubsection{Feature Importance}
+
+\guidance{
+Examine the relative importance of predictors across
+classification models. Include relevant coefficients,
+importance scores, or visualizations to identify which
+features contribute most to predicting play selection.
+}
+
+
+% ------------------------------------------
+% 4.5 REPORTING OF RESULTS
+% ------------------------------------------
+
+\subsection{Reporting of Results}
+
+\guidance{
+Present the experimental setup and classification
+performance of each model. Include evaluation metrics,
+comparison tables, and visualizations to communicate
+the results of the analysis.
+}
+
+\subsubsection{Experimental Setup}
+
+\guidance{
+Describe model configurations, hyperparameter tuning,
+cross-validation procedures, and the evaluation process.
+Include sufficient detail to allow the experiments
+to be reproduced.
+}
+
+\subsubsection{Evaluation Metrics}
+
+\guidance{
+Define and explain the classification metrics used
+to evaluate model performance, including accuracy,
+precision, recall, F1-score, and ROC-AUC.
+}
+
+\subsubsection{Model Performance Comparison}
+
+\guidance{
+Present a table comparing the performance of all
+classification models on the held-out test dataset.
+Compare each model against the Null baseline.
+}
+
+\subsubsection{ROC Curve Analysis}
+
+\guidance{
+Present and compare ROC curves to evaluate how well
+the models distinguish between Pass and Rush plays
+across different classification thresholds.
+}
+
+\subsubsection{Classification Feature Importance}
+
+\guidance{
+Present visualizations and measurements of feature
+importance for the classification models. Compare
+which predictors have the greatest influence on
+model predictions.
+}
+
+
+% ------------------------------------------
+% 4.6 INTERPRETATION
+% ------------------------------------------
+
+\subsection{Interpretation of Results}
+
+\guidance{
+Interpret the classification results and discuss
+how accurately offensive play selection can be predicted.
+Identify the most influential features, compare model
+performance against the Null baseline, and discuss
+what the findings reveal about offensive tendencies.
+}
+
+
+% ==========================================
+% 5. REGRESSION: PPA
+% ==========================================
+
+\section{Regression: Predicted Points Added (PPA)}
+
+\guidance{
+This section focuses on predicting Predicted Points
+Added (PPA), a continuous measure of offensive play
+performance. The goal is to evaluate how accurately
+machine learning models can predict PPA using
+pre-snap information and identify the features
+most influential in those predictions.
+}
+
+
+% ------------------------------------------
+% 5.1 EXPLORATORY DATA ANALYSIS
+% ------------------------------------------
+
+\subsection{Exploratory Data Analysis}
+
+\guidance{
+Examine the distribution of PPA and its relationships
+with individual predictor variables. Include relevant
+histograms, boxplots, scatterplots, simple regression
+analysis, correlation analysis, and outlier examination.
+}
+
+
+% ------------------------------------------
+% 5.2 MODELING TECHNIQUES
+% ------------------------------------------
+
+\subsection{Modeling Techniques Chosen}
+
+\guidance{
+Introduce the regression models used in the study.
+Describe the general approach behind each model and
+the methodology used to predict PPA.
+}
+
+\subsubsection{Null Model}
+
+\modelreason{
+Establishes a baseline by predicting the mean PPA
+of the training observations, allowing the predictive
+value of more sophisticated models to be evaluated.
+}
+
+\modeldescription{
+Describe how the model uses the training response
+mean as the prediction for every observation.
+}
+
+\subsubsection{Multiple Linear Regression}
+
+\modelreason{
+Provides a simple and interpretable baseline for
+examining the relationships between multiple predictors
+and PPA.
+}
+
+\modeldescription{
+Describe how multiple predictor variables are used
+to estimate a continuous response through a linear
+combination of features.
+}
+
+\subsubsection{Quadratic Regression}
+
+\modelreason{
+Explores whether nonlinear relationships and interactions
+between predictors can explain additional variation
+in PPA beyond a standard linear model.
+}
+
+\modeldescription{
+Describe how squared terms and pairwise interaction
+terms extend the multiple linear regression model.
+}
+
+\subsubsection{Gradient Boosting (XGBoost)}
+
+\modelreason{
+Provides a complex, high-performance modeling approach
+capable of capturing nonlinear relationships and
+feature interactions without manually specifying them.
+}
+
+\modeldescription{
+Describe how sequential decision trees are trained
+to correct the errors of previous trees and improve
+overall predictive performance.
+}
+
+\subsubsection{Neural Network Regressor}
+
+\modelreason{
+Explores whether a flexible, computationally intensive
+model can identify complex patterns and feature
+combinations that simpler regression models may miss.
+}
+
+\modeldescription{
+Describe the network architecture, hidden layers,
+activation functions, and training approach.
+}
+
+
+% ------------------------------------------
+% 5.3 MODEL SELECTION
+% ------------------------------------------
+
+\subsection{Explanation of Model Selection}
+
+\guidance{
+Explain how the regression models were selected
+from the available modeling techniques. Discuss
+their differences in complexity, interpretability,
+computational requirements, and ability to capture
+linear and nonlinear relationships.
+}
+
+
+% ------------------------------------------
+% 5.4 FEATURE SELECTION
+% ------------------------------------------
+
+\subsection{Feature Selection}
+
+\guidance{
+Explain the process used to identify the most relevant
+predictors for regression. Discuss the features
+considered, removed, or selected during model development.
+}
+
+\subsubsection{Features Eliminated}
+
+\guidance{
+Identify features removed before model development
+and explain the reasoning behind their removal.
+}
+
+\subsubsection{Feature Importance}
+
+\guidance{
+Examine the relative importance of predictors across
+regression models. Include relevant coefficients,
+permutation importance scores, or visualizations
+to identify which features contribute most to PPA
+predictions.
+}
+
+
+% ------------------------------------------
+% 5.5 REPORTING OF RESULTS
+% ------------------------------------------
+
+\subsection{Reporting of Results}
+
+\guidance{
+Present the experimental setup and regression
+performance of each model. Include evaluation metrics,
+comparison tables, and visualizations to communicate
+the results of the analysis.
+}
+
+\subsubsection{Experimental Setup}
+
+\guidance{
+Describe model configurations, hyperparameter tuning,
+cross-validation procedures, and the evaluation process.
+Include sufficient detail to allow the experiments
+to be reproduced.
+}
+
+\subsubsection{Evaluation Metrics}
+
+\guidance{
+Define and explain the regression metrics used
+to evaluate model performance, including R-squared
+and Root Mean Square Error (RMSE).
+}
+
+\subsubsection{Model Performance Comparison}
+
+\guidance{
+Present a table comparing the performance of all
+regression models on the held-out test dataset.
+Compare each model against the Null baseline.
+}
+
+\subsubsection{Predicted vs. Actual Analysis}
+
+\guidance{
+Compare predicted PPA values with actual PPA values
+using appropriate visualizations. Examine how closely
+model predictions align with observed outcomes.
+}
+
+\subsubsection{Residual Analysis}
+
+\guidance{
+Examine the distribution and patterns of prediction
+errors to evaluate model fit and identify potential
+issues with model assumptions or performance.
+}
+
+\subsubsection{Regression Feature Importance}
+
+\guidance{
+Present visualizations and measurements of feature
+importance for the regression models. Compare which
+predictors have the greatest influence on PPA predictions.
+}
+
+
+% ------------------------------------------
+% 5.6 INTERPRETATION
+% ------------------------------------------
+
+\subsection{Interpretation of Results}
+
+\guidance{
+Interpret the regression results and discuss how well
+the models predict PPA. Identify important predictors,
+compare model performance against the Null baseline,
+and discuss the practical meaning and limitations
+of the findings.
+}
+
+
+% ==========================================
+% 6. RECOMMENDATIONS OF STUDY
+% ==========================================
+
+\section{Recommendations of Study}
+
+\guidance{
+Bring together the findings from both modeling tasks
+and discuss their potential applications to college
+football. Translate the analytical results into
+practical recommendations for coaches and analysts.
+}
+
+\subsection{Classification Recommendations}
+
+\guidance{
+Discuss how classification findings could help coaches
+identify offensive tendencies, anticipate play selection,
+and recognize game situations where play calling
+may be more predictable.
+}
+
+\subsection{Regression Recommendations}
+
+\guidance{
+Discuss how regression findings could help coaches
+understand factors associated with offensive performance
+and identify game situations related to higher or
+lower PPA.
+}
+
+\subsection{Limitations}
+
+\guidance{
+Discuss limitations related to the datasets, sample size,
+number of teams and seasons, feature availability,
+modeling approaches, and generalizability of the results.
+Address limitations specific to both modeling tasks.
+}
+
+\subsection{Future Improvements}
+
+\guidance{
+Identify potential improvements to the study,
+including additional teams and seasons, new features,
+alternative modeling techniques, and opportunities
+for further analysis.
+}
+
+
+% ==========================================
+% REFERENCES
+% ==========================================
+
+\newpage
+
+\begin{thebibliography}{99}
+
+% Add references here.
+
+\end{thebibliography}
+
+
+\end{document}
