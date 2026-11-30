@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1796000411.64147 "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" "CFB_report.pdf" "CFB_report" 1796000412.24129 0
-  "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" 1796000410.8443 20018 f0d5024e0b282af426dd2b3aaa6100a0 ""
+["pdflatex"] 1796007964.17214 "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" "CFB_report.pdf" "CFB_report" 1796007964.73306 0
+  "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" 1796007963.39347 21163 5ecb67faa8ec0bc24c1f27ff0cc03f96 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm" 1136768653 1328 c834bbb027764024c09d3d2bf908b5f0 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm" 1136768653 1324 c910af8c371558dc20f2d7822f66fe64 ""
@@ -80,10 +80,10 @@
   "/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1739125875.49424 5467645 128b85b7cde5f5edc5cb7f1dd7ff8736 ""
   "/usr/local/texlive/2024/texmf-var/web2c/pdftex/pdflatex.fmt" 1739125872 8221438 789e15477bb13430e6c9109050fcea36 ""
   "/usr/local/texlive/2024/texmf.cnf" 1710266656 577 e590dabc9e28c5b61546e15f63eebcdf ""
-  "CFB_report.aux" 1796000412.19796 8358 ef3dba80f16b8666dd029ad585fa0368 "pdflatex"
-  "CFB_report.out" 1796000412.19906 11217 2131368cc20865c584a918de7d1fbeab "pdflatex"
-  "CFB_report.tex" 1796000410.8443 20018 f0d5024e0b282af426dd2b3aaa6100a0 ""
-  "CFB_report.toc" 1796000412.19955 5694 ba8ebdcf0e36ab0c0d053bf3b4115a53 "pdflatex"
+  "CFB_report.aux" 1796007964.69205 8488 4383078cdb559b110f26aca0689c3e25 "pdflatex"
+  "CFB_report.out" 1796007964.69324 11388 71897260e7dc8b9d9cafe5aa1331ff3e "pdflatex"
+  "CFB_report.tex" 1796007963.39347 21163 5ecb67faa8ec0bc24c1f27ff0cc03f96 ""
+  "CFB_report.toc" 1796007964.6935 5783 1b0657f998239ce0c4001543513b83ab "pdflatex"
   (generated)
   "CFB_report.aux"
   "CFB_report.log"
