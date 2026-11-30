@@ -646,17 +646,10 @@ Lasso Logistic Regression was chosen for its feature-selection abilities using
 the L1 loss penalty. Regularization shrinks coefficients, and less influenctial 
 coefficients may be driven to exactly zero. This effectively excludes these features 
 from the model because they didn't provide enough predictive value under 
-the selected regularization strength.
-
-Five features received coefficeints of zero. These included two encoded
+the selected regularization strength. Five features received coefficeints of zero. These included two encoded
 quarter categories, one binary game-situation feature,
 and two indicators representing missing historical
 play information.
-
-The remaining features retained nonzero coefficients
-and were used by the Lasso model. This demonstrates
-how L1 regularization reduced the feature set while
-preserving predictors that contributed to the model.
 
 
 \begin{table}[H]
@@ -767,8 +760,7 @@ Figure~\ref{fig:roc} shows ROC curves on the test games. The AUC values of 0.666
 Permutation feature importance measures how much a model's
 predictive performance decreases when the values of an
 individual feature are randomly shuffled. A larger drop
-in ROC AUC indicates that the model relies more heavily
-on that feature for its predictions. We used this method
+in ROC AUC indicates a more important feature. We used this method
 because it provides a consistent, model-independent way
 to evaluate feature importance across the different
 classification models. Importance was calculated using
@@ -941,14 +933,120 @@ opposing teams could potentially recognize.
 % ------------------------------------------
 
 \subsection{Extended Analysis: Team-Specific Comparisons}
+To examine whether offensive play selection differs between
+Georgia and Indiana, additional classification models were
+trained using each team's plays separately. This analysis allows us to 
+compare model performance across teams and identify whether certain 
+features are more influential when predicting Georgia's or Indiana's play 
+selection. Each team-specific model used the same preprocessing procedures 
+and game-level train/test split as the overall models, with hyperparameters 
+tuned using five-fold GroupKFold cross-validation on that team's training games.
 
-\guidance{
-Compare the overall, Georgia-only, and Indiana-only
-classification models. Present evaluation metrics
-and feature importance in tables, highlighting
-notable differences in predictive performance and
-the features associated with each team's play selection.
-}
+\subsubsection{Model Performance}
+
+\begin{table}[H]
+\centering
+\caption{Classification model performance across both teams and team-specific datasets}
+\label{tab:team_model_comparison}
+\small
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Model} & \textbf{Team} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC AUC} \\
+\midrule
+\multirow{Logistic Regression}
+& Overall & 0.640 & 0.598 & 0.424 & 0.496 & 0.652 \\
+& Georgia & 0.590 & 0.507 & 0.447 & 0.475 & 0.625 \\
+& Indiana & 0.647 & 0.607 & 0.466 & 0.527 & 0.682 \\
+\midrule
+\multirow{Lasso Logistic Regression}
+& Overall & 0.638 & 0.593 & 0.424 & 0.495 & 0.653 \\
+& Georgia & 0.595 & 0.514 & 0.435 & 0.471 & 0.624 \\
+& Indiana & 0.659 & 0.630 & 0.466 & 0.535 & 0.680 \\
+\midrule
+\multirow{Random Forest}
+& Overall & 0.667 & 0.627 & 0.500 & 0.556 & 0.679 \\
+& Georgia & 0.600 & 0.520 & 0.459 & 0.488 & 0.626 \\
+& Indiana & 0.676 & 0.689 & 0.425 & 0.525 & 0.738 \\
+\midrule
+\multirow{Neural Network}
+& Overall & 0.639 & 0.587 & 0.460 & 0.516 & 0.666 \\
+& Georgia & 0.589 & 0.505 & 0.498 & 0.501 & 0.616 \\
+& Indiana & 0.653 & 0.622 & 0.451 & 0.522 & 0.691 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The team-specific results show that Indiana generally achieves stronger 
+predictive performance than Georgia across all four models. Indiana's 
+Random Forest model has the highest ROC AUC (0.738) and precision (0.689), 
+indicating a stronger ability to distinguish between passing and rushing plays. 
+However, its recall is relatively low (0.425), meaning it misses a considerable 
+proportion of actual passing plays.
+
+Georgia's models produce lower ROC AUC values, ranging from 0.616 to 0.626. 
+Its Neural Network performs best in terms of recall (0.498) and F1 score (0.501), 
+suggesting a better balance between identifying passing plays and limiting 
+false positive predictions. Overall, these results suggest that play selection 
+is more predictable for Indiana than Georgia using the selected pre-snap features. However, given the smaller team-specific test sets, these differences should be interpreted as exploratory rather than conclusive.
+
+
+\subsubsection{Feature Importance}
+
+
+\begin{table}[H]
+\centering
+\caption{Top three predictors by model for Georgia}
+\label{tab:georgia_feature_importance}
+\small
+\begin{tabular}{cllll}
+\toprule
+\textbf{Rank} &
+\textbf{Logistic Regression} &
+\textbf{Lasso Logistic} &
+\textbf{Random Forest} &
+\textbf{Neural Network} \\
+\midrule
+1 & \texttt{down} & \texttt{down} & \texttt{sec\_left\_game} & \texttt{down} \\
+2 & \texttt{short\_yardage} & \texttt{short\_yardage} & \texttt{distance} & \texttt{short\_yardage} \\
+3 & \texttt{red\_zone} & \texttt{red\_zone} & \texttt{down} & \texttt{pass\_rate\_last5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Top three predictors by model for Indiana}
+\label{tab:indiana_feature_importance}
+\small
+\begin{tabular}{cllll}
+\toprule
+\textbf{Rank} &
+\textbf{Logistic Regression} &
+\textbf{Lasso Logistic} &
+\textbf{Random Forest} &
+\textbf{Neural Network} \\
+\midrule
+1 & \texttt{down} & \texttt{down} & \texttt{down} & \texttt{down} \\
+2 & \texttt{short\_yardage} & \texttt{short\_yardage} & \texttt{distance} & \texttt{score\_diff} \\
+3 & \texttt{score\_diff} & \texttt{score\_diff} & \texttt{prev\_call\_1} & \texttt{sec\_left\_game} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The feature importance results reveal several similarities and differences in the factors associated 
+with each team's play selection. Down is consistently ranked among the top predictors across all four 
+models for both teams, highlighting the importance of the current down in offensive play selection. 
+Short yardage is also influential for both teams, particularly in the Logistic Regression and Neural 
+Network models for Georgia and the Logistic Regression models for Indiana. Distance is another important 
+predictor for both teams' Random Forest models.
+
+Some differences also emerge between the teams. Georgia's models place greater importance on red 
+zone situations and time remaining, while Indiana's models identify score differential and previous 
+play calls as influential predictors. These differences suggest that although both teams rely on 
+similar situational factors, their play selection may also reflect distinct offensive tendencies. 
+
+
 % ==========================================
 % 4. REGRESSION: PPA
 % ==========================================

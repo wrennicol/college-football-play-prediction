@@ -31,40 +31,42 @@
 \contentsline {subsubsection}{\numberline {3.5.1}Experimental Setup}{14}{subsubsection.3.5.1}%
 \contentsline {subsubsection}{\numberline {3.5.2}Evaluation Metrics}{15}{subsubsection.3.5.2}%
 \contentsline {subsubsection}{\numberline {3.5.3}Model Performance Comparison}{15}{subsubsection.3.5.3}%
-\contentsline {subsubsection}{\numberline {3.5.4}ROC Curve Analysis}{16}{subsubsection.3.5.4}%
+\contentsline {subsubsection}{\numberline {3.5.4}ROC Curve Analysis}{15}{subsubsection.3.5.4}%
 \contentsline {subsubsection}{\numberline {3.5.5}Classification Feature Importance}{16}{subsubsection.3.5.5}%
-\contentsline {subsection}{\numberline {3.6}Interpretation of Results}{18}{subsection.3.6}%
-\contentsline {subsubsection}{\numberline {3.6.1}Model Performance}{18}{subsubsection.3.6.1}%
-\contentsline {subsubsection}{\numberline {3.6.2}Influential Features and Offensive Tendencies}{19}{subsubsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.7}Extended Analysis: Team-Specific Comparisons}{20}{subsection.3.7}%
-\contentsline {section}{\numberline {4}Regression: Predicted Points Added (PPA)}{20}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Exploratory Data Analysis}{20}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Data Preprocessing}{20}{subsection.4.2}%
-\contentsline {subsubsection}{\numberline {4.2.1}Feature Preparation}{21}{subsubsection.4.2.1}%
-\contentsline {subsubsection}{\numberline {4.2.2}Missing Values and Categorical Variables}{21}{subsubsection.4.2.2}%
+\contentsline {subsection}{\numberline {3.6}Interpretation of Results}{17}{subsection.3.6}%
+\contentsline {subsubsection}{\numberline {3.6.1}Model Performance}{17}{subsubsection.3.6.1}%
+\contentsline {subsubsection}{\numberline {3.6.2}Influential Features and Offensive Tendencies}{18}{subsubsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.7}Extended Analysis: Team-Specific Comparisons}{19}{subsection.3.7}%
+\contentsline {subsubsection}{\numberline {3.7.1}Model Performance}{19}{subsubsection.3.7.1}%
+\contentsline {subsubsection}{\numberline {3.7.2}Feature Importance}{20}{subsubsection.3.7.2}%
+\contentsline {section}{\numberline {4}Regression: Predicted Points Added (PPA)}{21}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Exploratory Data Analysis}{21}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Data Preprocessing}{21}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Feature Preparation}{22}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Missing Values and Categorical Variables}{22}{subsubsection.4.2.2}%
 \contentsline {subsubsection}{\numberline {4.2.3}Training and Testing Split}{22}{subsubsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.3}Modeling Techniques Chosen}{22}{subsection.4.3}%
-\contentsline {subsubsection}{\numberline {4.3.1}Null Model}{22}{subsubsection.4.3.1}%
-\contentsline {subsubsection}{\numberline {4.3.2}Multiple Linear Regression}{22}{subsubsection.4.3.2}%
-\contentsline {subsubsection}{\numberline {4.3.3}Quadratic Regression}{23}{subsubsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3}Modeling Techniques Chosen}{23}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Null Model}{23}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Multiple Linear Regression}{23}{subsubsection.4.3.2}%
+\contentsline {subsubsection}{\numberline {4.3.3}Quadratic Regression}{24}{subsubsection.4.3.3}%
 \contentsline {subsection}{\numberline {4.4}Additional Regression Experiments}{24}{subsection.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.1}Quadratic Ridge Regression}{24}{subsubsection.4.4.1}%
-\contentsline {subsubsection}{\numberline {4.4.2}Gradient Boosting (XGBoost)}{24}{subsubsection.4.4.2}%
-\contentsline {subsubsection}{\numberline {4.4.3}Neural Network Regressor}{24}{subsubsection.4.4.3}%
-\contentsline {subsection}{\numberline {4.5}Explanation of Model Selection}{25}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Feature Selection}{25}{subsection.4.6}%
-\contentsline {subsubsection}{\numberline {4.6.1}Features Eliminated}{25}{subsubsection.4.6.1}%
-\contentsline {subsubsection}{\numberline {4.6.2}Feature Importance}{25}{subsubsection.4.6.2}%
-\contentsline {subsection}{\numberline {4.7}Reporting of Results}{25}{subsection.4.7}%
-\contentsline {subsubsection}{\numberline {4.7.1}Experimental Setup}{25}{subsubsection.4.7.1}%
+\contentsline {subsubsection}{\numberline {4.4.1}Quadratic Ridge Regression}{25}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Gradient Boosting (XGBoost)}{25}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Neural Network Regressor}{25}{subsubsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.5}Explanation of Model Selection}{26}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Feature Selection}{26}{subsection.4.6}%
+\contentsline {subsubsection}{\numberline {4.6.1}Features Eliminated}{26}{subsubsection.4.6.1}%
+\contentsline {subsubsection}{\numberline {4.6.2}Feature Importance}{26}{subsubsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.7}Reporting of Results}{26}{subsection.4.7}%
+\contentsline {subsubsection}{\numberline {4.7.1}Experimental Setup}{26}{subsubsection.4.7.1}%
 \contentsline {subsubsection}{\numberline {4.7.2}Evaluation Metrics}{26}{subsubsection.4.7.2}%
-\contentsline {subsubsection}{\numberline {4.7.3}Model Performance Comparison}{26}{subsubsection.4.7.3}%
-\contentsline {subsubsection}{\numberline {4.7.4}Predicted vs. Actual Analysis}{26}{subsubsection.4.7.4}%
-\contentsline {subsubsection}{\numberline {4.7.5}Residual Analysis}{26}{subsubsection.4.7.5}%
-\contentsline {subsubsection}{\numberline {4.7.6}Regression Feature Importance}{26}{subsubsection.4.7.6}%
-\contentsline {subsection}{\numberline {4.8}Interpretation of Results}{26}{subsection.4.8}%
-\contentsline {section}{\numberline {5}Recommendations of Study}{26}{section.5}%
+\contentsline {subsubsection}{\numberline {4.7.3}Model Performance Comparison}{27}{subsubsection.4.7.3}%
+\contentsline {subsubsection}{\numberline {4.7.4}Predicted vs. Actual Analysis}{27}{subsubsection.4.7.4}%
+\contentsline {subsubsection}{\numberline {4.7.5}Residual Analysis}{27}{subsubsection.4.7.5}%
+\contentsline {subsubsection}{\numberline {4.7.6}Regression Feature Importance}{27}{subsubsection.4.7.6}%
+\contentsline {subsection}{\numberline {4.8}Interpretation of Results}{27}{subsection.4.8}%
+\contentsline {section}{\numberline {5}Recommendations of Study}{27}{section.5}%
 \contentsline {subsection}{\numberline {5.1}Classification Recommendations}{27}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Regression Recommendations}{27}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Limitations}{27}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Future Improvements}{27}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.2}Regression Recommendations}{28}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Limitations}{28}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Future Improvements}{28}{subsection.5.4}%

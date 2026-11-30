@@ -32,8 +32,8 @@
       0.6296671374890067,
       0.7371362366250938
     ],
-    "tuning_seconds": 17.7,
-    "single_fit_seconds": 0.72
+    "tuning_seconds": 16.5,
+    "single_fit_seconds": 0.75
   },
   "georgia": {
     "best_params": {
