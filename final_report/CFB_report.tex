@@ -873,9 +873,69 @@ is important for Random Forest and Gradient Boosting
 \subsection{Interpretation of Results}
 
 \subsubsection{Model Performance}
+The classification results indicate that pre-snap information
+provides some predictive value for offensive play selection,
+but predicting whether a team will pass or rush remains
+challenging. Although all models outperformed the Null Model
+in accuracy, the improvements were relatively modest.
+Random Forest achieved the strongest overall performance,
+but its ROC AUC of 0.679 indicates that the model has only
+a moderate ability to distinguish between passing and
+rushing plays.
+
+The relatively low recall across the models suggests that
+predicting passing plays is particularly challenging. Even
+the best-performing model, Random Forest, identified only
+50\% of actual passing plays. The similar performance across the
+different modeling approaches also suggests that increasing
+model complexity did not lead to substantial improvements
+in predictive accuracy.
+
+Another factor that may contribute to the difficulty of predicting
+play selection is that offenses have an incentive to avoid becoming
+too predictable. If teams consistently favor certain plays in
+specific situations, opposing defenses may recognize these
+tendencies and adjust their strategies accordingly. As a result,
+offensive play selection may involve variation and strategic
+decision-making that cannot be fully captured by the available
+pre-snap features. This may help explain why the models achieved
+only moderate predictive performance.
+
+Overall, the results suggest that situational information
+and historical tendencies help explain offensive play
+selection, but additional factors may influence a team's
+decision to pass or rush.
 
 \subsubsection{Influential Features and Offensive Tendencies}
+Across the classification models, down and distance were
+consistently among the most influential features. This
+suggests that the number of the current down and the yards
+needed to achieve a first down are important factors
+associated with offensive play selection. Short-yardage
+situations were also influential for several models,
+highlighting the role of distance-to-go.
 
+Game context and historical tendencies provided additional
+predictive information. Time remaining in the game ranked
+moderately high across multiple models, suggesting that offensive
+play selection is also associated with the stage of the
+game. Historical features, including team prior pass rate
+by down and recent pass rate, were also influential for some
+models.
+
+The Logistic Regression and Lasso Logistic Regression
+models showed similar feature importance
+rankings. This consistency suggests that these
+features contribute meaningfully to predicting play
+selection across different modeling approaches.
+
+Overall, the feature importance results suggest that
+offensive play selection is associated with a combination
+of situational factors, game context, and historical
+tendencies. These findings may help coaches identify
+situations in which their offensive play selection is
+more predictable and better understand tendencies that
+opposing teams could potentially recognize.
 % ------------------------------------------
 % 3.7 EXTENDED ANALYSIS
 % ------------------------------------------

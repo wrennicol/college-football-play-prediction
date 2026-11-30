@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1796062481.82981 "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" "CFB_report.pdf" "CFB_report" 1796062482.55141 2
-  "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" 1796062480.57429 51197 a802e21a7d01aeac91e19006285c070e ""
+["pdflatex"] 1796064841.25921 "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" "CFB_report.pdf" "CFB_report" 1796064842.00272 2
+  "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" 1796064840.93414 54159 261735564c08ed28b5bec539e0b1e5ac ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm" 1136768653 1536 74b7293ec3713bb7fdca8dd1bd1f469c ""
@@ -120,10 +120,10 @@
   "01_overview_teams.png" 0 -1 0 ""
   "04_boxplots_by_play_call.png" 0 -1 0 ""
   "05_pass_rate_down_by_distance.png" 0 -1 0 ""
-  "CFB_report.aux" 1796062482.46159 13670 9efffa5fe48f7d86a0a74198b6c9c999 "pdflatex"
-  "CFB_report.out" 1796062482.46303 12280 d0c6b50cb397cb95fffe724af2f2f985 "pdflatex"
-  "CFB_report.tex" 1796062480.57429 51197 a802e21a7d01aeac91e19006285c070e ""
-  "CFB_report.toc" 1796062482.46327 6549 a774f3c5adc20a20358976ff423351ab "pdflatex"
+  "CFB_report.aux" 1796064841.90886 13670 9c1d76a8bcb991731d35e7e7aefde5e0 "pdflatex"
+  "CFB_report.out" 1796064841.91041 12280 d0c6b50cb397cb95fffe724af2f2f985 "pdflatex"
+  "CFB_report.tex" 1796064840.93414 54159 261735564c08ed28b5bec539e0b1e5ac ""
+  "CFB_report.toc" 1796064841.91073 6549 b92b0dcc2ecdda1c9661959ca632a781 "pdflatex"
   "classification_lasso_permutation_importance.png" 0 -1 0 ""
   "classification_log_permutation_importance.png" 0 -1 0 ""
   "classification_nn_permutation_importance.png" 0 -1 0 ""
