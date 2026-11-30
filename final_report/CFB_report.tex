@@ -953,7 +953,6 @@ the features associated with each team's play selection.
 % 4. REGRESSION: PPA
 % ==========================================
 
-
 \section{Regression: Predicted Points Added (PPA)}
 
 The regression task aims to predict Predicted Points Added (PPA), a continuous measure of the expected scoring value contributed by an offensive play. The objective is to determine whether pre-snap information can provide useful predictions of play value and to evaluate the effectiveness of different regression techniques.
@@ -992,7 +991,7 @@ The original play-by-play dataset was processed to create a regression dataset c
 
 Preprocessing focused on ensuring that the predictors represented information available before the offensive play occurred. Variables describing the outcome or characteristics of the current play were excluded to prevent data leakage.
 
-The data was divided into training and testing sets based on game identifiers. This ensured that observations from the same game could not appear in both datasets.
+The dataset was divided into training and testing sets. Game identifiers were used to keep plays from the same game together when creating the group-based split for Quadratic Ridge Regression.
 
 \subsubsection{Feature Preparation}
 
@@ -1000,13 +999,13 @@ The regression models used three categories of predictors:
 
 \begin{itemize}
     \item \textbf{Numerical features:} Distance, yards to goal, seconds remaining in the game, score differential, drive play number, previous play yards, recent pass rate, game-to-date pass rate, and historical team pass rates.
-    
-    \item \textbf{Binary features:} Home-team indicator, red-zone indicator, goal-to-go situation, short-yardage situation, two-minute situation, trailing-late indicator, first-play-of-game indicator, and previous-play indicators.
-    
+
+    \item \textbf{Binary features:} Home-team indicator, red-zone indicator, goal-to-go situation, short-yardage situation, two-minute situation, trailing-late indicator, first-play-of-game indicator, previous-play same-drive indicator, and previous-play call indicators.
+
     \item \textbf{Categorical features:} Down and period.
 \end{itemize}
 
-Features describing the current play outcome, including yards gained and play type, were excluded because they would not be available before the snap. Game and drive identifiers were used for grouping observations rather than as predictive features.
+Features describing the current play outcome, including yards gained and play type, were excluded because they would not be available before the snap. Game identifiers were used for grouping observations rather than as predictive features.
 
 \subsubsection{Missing Values and Categorical Variables}
 
@@ -1014,19 +1013,20 @@ Missing numerical values were handled using median imputation, while missing bin
 
 Categorical variables were converted into numerical representations using one-hot encoding. This created separate binary columns for the different categories of variables such as down and period. The first category was dropped to serve as the reference category and avoid redundant columns.
 
-Numerical predictors were standardized when required by the modeling pipeline. Standardization was particularly important for models involving polynomial features and regularization.
-
-For the spline regression experiment, selected numerical predictors were transformed using spline basis functions to capture nonlinear relationships. For the quadratic regression experiment, numerical predictors were expanded to include squared terms and pairwise interactions.
+Numerical predictors were standardized using \texttt{StandardScaler}. For the original Quadratic Regression model, standardization was performed before polynomial expansion. For Quadratic Ridge Regression, numerical predictors were standardized both before and after polynomial expansion. This was important because Ridge Regression penalizes coefficient magnitudes, making feature scaling particularly relevant.
 
 \subsubsection{Training and Testing Split}
 
-The dataset was divided into training and testing observations using an 80/20 split based on game identifiers.
+Two different training and testing configurations were used in the quadratic regression experiments.
 
-A group-based splitting strategy was used so that all plays from an individual game remained in either the training or testing dataset. This prevented the models from being evaluated on plays from games they had already encountered during training.
+The original Quadratic Regression used the existing \texttt{split} column in the processed dataset. This produced 1,394 training observations and 378 testing observations.
 
-The initial regression experiments used 1,394 training observations and 378 testing observations. Subsequent spline and Ridge regression experiments used 1,372 training observations and 400 testing observations, representing 20 training games and 6 testing games.
+Quadratic Ridge Regression used \texttt{GroupShuffleSplit} with a test size of 0.20 and a random state of 42. This produced 1,372 training observations and 400 testing observations, representing 20 training games and 6 testing games.
 
-The game-based split provides a more realistic evaluation of the models' ability to generalize to previously unseen games.
+The group-based splitting strategy ensured that all plays from an individual game remained in either the training or testing dataset for the Ridge experiment. This prevented observations from the same game from appearing in both datasets.
+
+Because the two quadratic experiments used different splits, their testing metrics should not be interpreted as a perfectly controlled comparison.
+
 
 % ------------------------------------------
 % 4.3 MODELING TECHNIQUES
@@ -1034,9 +1034,9 @@ The game-based split provides a more realistic evaluation of the models' ability
 
 \subsection{Modeling Techniques Chosen}
 
-Four modeling approaches were investigated for predicting PPA: a Null Model, Multiple Linear Regression, Quadratic Regression, and additional regression experiments involving spline transformations and Ridge regularization.
+The regression experiments investigated a Null Model, Multiple Linear Regression, and two quadratic approaches: Original Quadratic Regression and Quadratic Ridge Regression.
 
-The models were selected to compare a simple baseline, an interpretable linear approach, and more flexible approaches capable of representing nonlinear relationships.
+The models were selected to compare a simple baseline, an interpretable linear approach, and more flexible approaches capable of representing nonlinear relationships. The additional Ridge experiment also examined whether regularization could improve the generalization of a quadratic model.
 
 \subsubsection{Null Model}
 
@@ -1045,9 +1045,9 @@ Establishes a baseline by predicting the mean PPA of the training observations, 
 }
 
 \modeldescription{
-The Null Model predicts the mean PPA calculated from the training dataset for every observation in the testing dataset. It does not consider any predictor variables.
+The Null Model is a baseline regression model that always predicts the average PPA of the training plays, regardless of the input features. The mean PPA calculated from the training data is used as the prediction for every observation in the testing dataset.
 
-A more sophisticated model should ideally achieve a lower RMSE and MAE and a higher $R^2$ than this baseline.
+This model provides a reference point for evaluating whether more sophisticated regression techniques can improve PPA predictions by using pre-snap information. A successful model should ideally achieve a higher $R^2$ and lower RMSE and MAE than the Null Model.
 }
 
 \subsubsection{Multiple Linear Regression}
@@ -1059,18 +1059,26 @@ Provides a simple and interpretable baseline for examining the relationships bet
 \modeldescription{
 Multiple Linear Regression models PPA as a linear combination of the selected predictor variables. Each coefficient represents the estimated change in PPA associated with a one-unit change in its corresponding predictor, holding the other predictors constant.
 
-The initial model was implemented using Ordinary Least Squares (OLS), with HC3 robust standard errors used for statistical inference. This allowed the significance of individual predictors to be examined while accounting for potential heteroskedasticity.
+The model was implemented using Ordinary Least Squares (OLS), with HC3 robust standard errors used for statistical inference. This allowed the significance of individual predictors to be examined while accounting for potential heteroskedasticity.
 
 The model achieved a training $R^2$ of 0.0539 and a testing $R^2$ of 0.0284. On the testing dataset, it achieved an RMSE of 1.2652 and an MAE of 0.8981.
 
 These results indicate that the model provides a small improvement over the Null Model, although its overall explanatory and predictive power remains limited.
 
-Several predictors were statistically significant at the 0.05 significance level, including third down, yards to goal, red-zone situation, recent pass rate, and the second previous-play indicator. These results suggest that certain game situations and historical offensive tendencies are associated with changes in PPA.
+Several predictors were statistically significant at the 0.05 significance level, including third down, yards to goal, red-zone situation, recent pass rate, and the second previous-play indicator. The estimated coefficients for these predictors were:
 
-However, these coefficients represent conditional associations rather than causal relationships.
+\begin{itemize}
+    \item Third down: $+0.5019$
+    \item Yards to goal: $+0.0054$
+    \item Red-zone situation: $+0.3210$
+    \item Recent pass rate: $+0.5889$
+    \item Second previous-play indicator: $-0.1860$
+\end{itemize}
+
+These results suggest that certain game situations and historical offensive tendencies are associated with changes in PPA. However, these coefficients represent conditional associations rather than causal relationships.
 }
 
-\subsubsection{Quadratic Regression}
+\subsubsection{Original Quadratic Regression}
 
 \modelreason{
 Explores whether nonlinear relationships and interactions between predictors can explain additional variation in PPA beyond a standard linear model.
@@ -1079,7 +1087,11 @@ Explores whether nonlinear relationships and interactions between predictors can
 \modeldescription{
 Quadratic Regression extends Multiple Linear Regression by incorporating squared numerical predictors and pairwise interaction terms.
 
-The ten numerical predictors were expanded to include their original values, squared terms, and pairwise interactions. Binary predictors were retained as individual features, while categorical predictors were one-hot encoded. This produced 82 expanded predictors.
+The ten numerical predictors were first imputed using their median values and standardized. They were then expanded using \texttt{PolynomialFeatures} with a degree of two and \texttt{include\_bias=False}. This generated the original numerical features, their squared terms, and pairwise interaction terms.
+
+Binary predictors were retained as individual features, while categorical predictors were imputed and one-hot encoded. The resulting feature set contained 82 expanded predictors.
+
+The transformed features were used to train a standard \texttt{LinearRegression} model.
 
 The model achieved a training $R^2$ of 0.1042, an RMSE of 1.2739, and an MAE of 0.9261. On the testing dataset, it achieved an $R^2$ of -0.0011, an RMSE of 1.2843, and an MAE of 0.9132.
 
@@ -1087,73 +1099,64 @@ Although the model achieved a higher training $R^2$ than Multiple Linear Regress
 
 This difference between training and testing performance suggests overfitting. The additional polynomial and interaction terms allowed the model to capture patterns in the training data that did not generalize effectively to unseen games.
 
-The largest coefficients by absolute magnitude were examined to identify influential terms. However, coefficient magnitudes alone do not establish statistical significance, particularly when polynomial predictors are correlated.}
+The largest coefficients by absolute magnitude were examined to identify influential terms. Some of the largest reported coefficients included third down ($+0.5965$), red-zone situation ($+0.5533$), fourth down ($-0.3002$), and trailing late ($+0.2882$).
 
-% ------------------------------------------
-% 4.4 ADDITIONAL REGRESSION EXPERIMENTS
-% ------------------------------------------
-
-\subsection{Additional Regression Experiments}
-
-Additional experiments were conducted to investigate whether feature transformations and regularization could improve the predictive performance of the original regression models.
+However, coefficient magnitudes alone do not establish statistical significance, particularly when polynomial predictors are correlated. Unlike the OLS model, this implementation did not calculate p-values for the expanded polynomial coefficients.
+}
 
 \subsubsection{Quadratic Ridge Regression}
 
-Ridge regularization was introduced to the quadratic model to reduce overfitting caused by the expanded polynomial feature set.
+\modelreason{
+Investigates whether regularization can reduce overfitting in the quadratic model by penalizing excessively large coefficients.
+}
 
-Ridge Regression adds a penalty to the model's loss function that discourages excessively large coefficients. The regularization parameter, $\alpha$, was selected using five-fold GroupKFold cross-validation, ensuring that observations from the same game remained together within each fold.
+\modeldescription{
+Quadratic Ridge Regression uses the same general polynomial feature expansion as the original Quadratic Regression model but replaces ordinary linear regression with Ridge Regression.
 
-The best-performing regularization parameter was $\alpha = 1000$, with a cross-validation RMSE of 1.3157.
+The ten numerical predictors were imputed and standardized before being expanded into degree-two polynomial features. The expanded numerical features were then standardized again. Binary features were imputed using their most frequent values, while categorical features were imputed and one-hot encoded.
 
-The resulting model achieved a training $R^2$ of 0.0704, an RMSE of 1.2831, and an MAE of 0.9206. Testing performance was an $R^2$ of 0.0109, an RMSE of 1.3314, and an MAE of 0.9578.
+Ridge Regression adds an L2 penalty to the ordinary least squares objective:
+
+\[
+\min_{\beta}
+\left[
+\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
++
+\alpha\sum_{j=1}^{p}\beta_j^2
+\right]
+\]
+
+The regularization parameter $\alpha$ controls the strength of the penalty. Larger values apply stronger regularization and shrink coefficient estimates toward zero.
+
+The parameter was selected using five-fold GroupKFold cross-validation. The candidate values were:
+
+\[
+\alpha \in
+\{0.01,\ 0.1,\ 1,\ 10,\ 100,\ 1000,\ 10000\}.
+\]
+
+GroupKFold ensured that observations from the same game remained together within each cross-validation fold.
+
+The best-performing regularization parameter was $\alpha=1000$, with a cross-validation RMSE of 1.3157.
+
+The resulting model achieved a training $R^2$ of 0.0704, an RMSE of 1.2831, and an MAE of 0.9206. On the testing dataset, it achieved an $R^2$ of 0.0109, an RMSE of 1.3314, and an MAE of 0.9578.
 
 Compared with the original Quadratic Regression, Ridge regularization improved testing $R^2$ from -0.0011 to 0.0109. However, testing RMSE and MAE increased, indicating that the model did not improve average prediction error.
 
 Overall, regularization reduced the model's training fit but did not produce a consistent improvement in testing performance.
-
+}
 
 \subsubsection{Gradient Boosting (XGBoost)}
 
-\modelreason{
-Provides a complex, high-performance modeling approach
-capable of capturing nonlinear relationships and
-feature interactions without manually specifying them.
-}
+\modelreason{}
 
-\modeldescription{
-Describe how sequential decision trees are trained
-to correct the errors of previous trees and improve
-overall predictive performance.
-}
+\modeldescription{}
 
 \subsubsection{Neural Network Regressor}
 
-\modelreason{
-Explores whether a flexible, computationally intensive
-model can identify complex patterns and feature
-combinations that simpler regression models may miss.
-}
+\modelreason{}
 
-\modeldescription{
-Describe the network architecture, hidden layers,
-activation functions, and training approach.
-}
-
-
-% ------------------------------------------
-% 4.4 MODEL SELECTION
-% ------------------------------------------
-
-\subsection{Explanation of Model Selection}
-
-\guidance{
-Explain how the regression models were selected
-from the available modeling techniques. Discuss
-their differences in complexity, interpretability,
-computational requirements, and ability to capture
-linear and nonlinear relationships.
-}
-
+\modeldescription{}
 
 % ------------------------------------------
 % 4.5 FEATURE SELECTION
@@ -1161,29 +1164,33 @@ linear and nonlinear relationships.
 
 \subsection{Feature Selection}
 
-\guidance{
-Explain the process used to identify the most relevant
-predictors for regression. Discuss the features
-considered, removed, or selected during model development.
-}
+Feature selection focused on retaining predictors that represented meaningful pre-snap game situations and offensive tendencies while avoiding variables that could introduce data leakage or unnecessary redundancy.
+
+The candidate features included down, distance, field position, time remaining, score differential, drive play number, previous-play information, recent pass rates, team-level pass tendencies, and indicators describing specific game situations.
+
+The feature-selection process considered missingness, zero variance, and correlations among numerical predictors. A correlation threshold of 0.8 was used to identify highly correlated numerical features, while a maximum missingness threshold of 0.30 was used to identify features with substantial missing data.
+
+The resulting feature set retained numerical, binary, and categorical predictors that represented information available before the snap.
 
 \subsubsection{Features Eliminated}
 
-\guidance{
-Identify features removed before model development
-and explain the reasoning behind their removal.
-}
+Features were excluded for several reasons, including data leakage, redundancy, and limited predictive usefulness.
+
+Variables describing the current play outcome, such as yards gained and current play type, were excluded because they would not be available before the snap. Game identifiers were retained for grouping observations and were not used as predictive features.
+
+The preprocessing analysis did not identify any zero-variance features or features exceeding the 0.30 missingness threshold. However, the numerical correlation analysis identified \texttt{long\_yardage} as highly correlated with another predictor, so it was removed to reduce redundancy.
+
+Other game-situation indicators, including red-zone, goal-to-go, short-yardage, two-minute, and trailing-late indicators, were retained because they represented contextual information available before a play.
 
 \subsubsection{Feature Importance}
 
-\guidance{
-Examine the relative importance of predictors across
-regression models. Include relevant coefficients,
-permutation importance scores, or visualizations
-to identify which features contribute most to PPA
-predictions.
-}
+Feature importance was examined using the coefficients produced by the regression models.
 
+For Multiple Linear Regression, coefficient estimates and their HC3 robust p-values were examined. This allowed the direction, magnitude, and statistical significance of individual predictor relationships to be evaluated.
+
+For Original Quadratic Regression, the largest coefficients by absolute magnitude were examined to identify influential terms in the expanded polynomial feature space. However, coefficient magnitudes are not equivalent to statistical significance, and correlated polynomial terms can make individual coefficients difficult to interpret.
+
+For Quadratic Ridge Regression, the regularized coefficients were also saved and ranked by absolute magnitude. Because Ridge applies a penalty to coefficient estimates, these values describe the fitted regularized model rather than providing statistical significance tests.
 
 % ------------------------------------------
 % 4.6 REPORTING OF RESULTS
@@ -1191,61 +1198,107 @@ predictions.
 
 \subsection{Reporting of Results}
 
-\guidance{
-Present the experimental setup and regression
-performance of each model. Include evaluation metrics,
-comparison tables, and visualizations to communicate
-the results of the analysis.
-}
+The regression models were evaluated using held-out testing observations to measure their ability to predict PPA for plays from games not used during training.
+
+The primary evaluation metrics were $R^2$, RMSE, and MAE. These metrics provide complementary information about model performance: $R^2$ measures explanatory performance relative to a mean-based baseline, RMSE penalizes larger prediction errors more heavily, and MAE measures the average absolute prediction error.
 
 \subsubsection{Experimental Setup}
 
-\guidance{
-Describe model configurations, hyperparameter tuning,
-cross-validation procedures, and the evaluation process.
-Include sufficient detail to allow the experiments
-to be reproduced.
-}
+The regression experiments used the processed play-by-play dataset, with \texttt{ppa} as the response variable and pre-snap information as the predictors.
+
+Numerical predictors were imputed using their median values, while binary and categorical predictors were imputed using their most frequent values. Categorical predictors were one-hot encoded, and numerical predictors were standardized.
+
+The original Quadratic Regression used the existing training and testing assignments in the dataset. This resulted in 1,394 training observations and 378 testing observations.
+
+Quadratic Ridge Regression created a separate group-based split using \texttt{GroupShuffleSplit}, with \texttt{test\_size=0.20} and \texttt{random\_state=42}. This produced 1,372 training observations and 400 testing observations, representing 20 training games and 6 testing games.
+
+For Quadratic Ridge Regression, the regularization parameter was selected from seven candidate values using five-fold GroupKFold cross-validation. The best parameter was selected based on the lowest cross-validation RMSE.
+
+Both quadratic models saved their evaluation metrics, test predictions, residuals, and coefficient estimates. The scripts also generated visualizations of actual versus predicted PPA, prediction scatterplots, residuals, residual distributions, and the largest coefficients.
 
 \subsubsection{Evaluation Metrics}
 
-\guidance{
-Define and explain the regression metrics used
-to evaluate model performance, including R-squared
-and Root Mean Square Error (RMSE).
+Three metrics were used to evaluate regression performance.
+
+\textbf{Coefficient of Determination ($R^2$):}
+
+The coefficient of determination measures the proportion of variation in the response variable explained by the model relative to predicting the mean of the evaluation observations.
+
+\[
+R^2 =
+1 -
+\frac{
+\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+}{
+\sum_{i=1}^{n}(y_i-\bar{y})^2
 }
+\]
+
+A value closer to 1 indicates stronger explanatory performance. A value of 0 indicates performance equivalent to predicting the mean of the evaluation observations, while a negative value indicates worse performance than that mean-based prediction.
+
+\textbf{Root Mean Squared Error (RMSE):}
+
+RMSE measures the square root of the average squared prediction error.
+
+\[
+RMSE =
+\sqrt{
+\frac{1}{n}
+\sum_{i=1}^{n}(y_i-\hat{y}_i)^2
+}
+\]
+
+Lower RMSE values indicate more accurate predictions. Because errors are squared before averaging, RMSE places greater emphasis on larger prediction errors.
+
+\textbf{Mean Absolute Error (MAE):}
+
+MAE measures the average absolute difference between actual and predicted PPA values.
+
+\[
+MAE =
+\frac{1}{n}
+\sum_{i=1}^{n}|y_i-\hat{y}_i|
+\]
+
+Lower MAE values indicate smaller average prediction errors. Unlike RMSE, MAE does not square the errors and is therefore less sensitive to unusually large errors.
 
 \subsubsection{Model Performance Comparison}
 
-\guidance{
-Present a table comparing the performance of all
-regression models on the held-out test dataset.
-Compare each model against the Null baseline.
-}
+\begin{table}[htbp]
+    \centering
+    \label{tab:model_results}
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Model} & \textbf{Test $R^2$} & \textbf{Test RMSE} & \textbf{Test MAE} \\
+        \hline
+        Null Model                  & -0.0010 & 1.2841 & 0.9356 \\
+        Multiple Linear Regression & 0.0284  & 1.2652 & 0.8981 \\
+        Ridge Regression           & 0.0271  & 1.2660 & 0.9001 \\
+        Original Quadratic Regression & -0.0011 & 1.2843 & 0.9132 \\
+        Quadratic Ridge Regression & 0.0109  & 1.3314 & 0.9578 \\
+        XGBoost                     &         &        &        \\
+        Neural Network              &         &        &        \\
+        \hline
+    \end{tabular}
+\end{table}
 
-\subsubsection{Predicted vs. Actual Analysis}
-
-\guidance{
-Compare predicted PPA values with actual PPA values
-using appropriate visualizations. Examine how closely
-model predictions align with observed outcomes.
-}
-
-\subsubsection{Residual Analysis}
-
-\guidance{
-Examine the distribution and patterns of prediction
-errors to evaluate model fit and identify potential
-issues with model assumptions or performance.
-}
-
-\subsubsection{Regression Feature Importance}
-
-\guidance{
-Present visualizations and measurements of feature
-importance for the regression models. Compare which
-predictors have the greatest influence on PPA predictions.
-}
+\begin{table}[htbp]
+    \centering
+    \caption{Training Performance of Regression Models}
+    \label{tab:training_results}
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Model} & \textbf{Train $R^2$} & \textbf{Train RMSE} & \textbf{Train MAE} \\
+        \hline
+        Multiple Linear Regression & 0.0539 & --     & --     \\
+        Ridge Regression           & 0.0454 & 1.3151 & 0.9473 \\
+        Original Quadratic Regression & 0.1042 & 1.2739 & 0.9261 \\
+        Quadratic Ridge Regression & 0.0704 & 1.2831 & 0.9206 \\
+        XGBoost                     &        &        &        \\
+        Neural Network              &        &        &        \\
+        \hline
+    \end{tabular}
+\end{table}
 
 
 % ------------------------------------------
