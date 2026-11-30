@@ -1,16 +1,3 @@
-# src/Quadratic_regression.py
-#
-# Runs two separate quadratic regression experiments:
-# 1. Original Quadratic Regression:
-#    - Uses the existing "split" column from model_df.csv.
-#    - Preserves the original preprocessing and LinearRegression model.
-# 2. Quadratic Ridge Regression v2:
-#    - Uses GroupShuffleSplit(test_size=0.20, random_state=42).
-#    - Preserves the v2 preprocessing, GroupKFold tuning, and Ridge model.
-#
-# Run from the project root:
-#     python src/Quadratic_regression.py
-
 from pathlib import Path
 
 import matplotlib
