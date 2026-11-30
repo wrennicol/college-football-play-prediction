@@ -629,34 +629,56 @@ complexity, learning behavior, and regularization.
 
 \subsection{Feature Selection}
 
-\guidance{
-Explain the process used to identify the most relevant
-predictors for classification. Discuss the features
-considered, removed, or selected during model development.
-}
-
 \subsubsection{Features Eliminated}
 
-\guidance{
-Identify features removed before model development
-and explain the reasoning behind their removal.
-}
+During exploratory data analysis, the correlation between
+\texttt{distance} and \texttt{long\_yardage} was found to be
+0.83. Since \texttt{long\_yardage} is a binary indicator
+derived directly from distance, it provided redundant
+information. Therefore, \texttt{long\_yardage} was removed
+from the predictor set, leaving 24 features for modeling.
+No other features were removed based on zero variance or
+excessive missingness.
 
 \subsubsection{Lasso Feature Selection}
 
-\guidance{
-Discuss the features eliminated through L1 regularization
-and the resulting feature set retained by the model.
-}
+Lasso Logistic Regression was chosen for its feature-selection abilities using 
+the L1 loss penalty. Regularization shrinks coefficients, and less influenctial 
+coefficients may be driven to exactly zero. This effectively excludes these features 
+from the model because they didn't provide enough predictive value under 
+the selected regularization strength.
 
-\subsubsection{Feature Importance}
+Five features received coefficeints of zero. These included two encoded
+quarter categories, one binary game-situation feature,
+and two indicators representing missing historical
+play information.
 
-\guidance{
-Examine the relative importance of predictors across
-classification models. Include relevant coefficients,
-importance scores, or visualizations to identify which
-features contribute most to predicting play selection.
-}
+The remaining features retained nonzero coefficients
+and were used by the Lasso model. This demonstrates
+how L1 regularization reduced the feature set while
+preserving predictors that contributed to the model.
+
+
+\begin{table}[H]
+\small
+\centering
+\caption{Features Eliminated by Lasso Logistic Regression}
+\label{tab:lasso_eliminated}
+\begin{tabular}{ll}
+\toprule
+\textbf{Feature} & \textbf{Description} \\
+\midrule
+\texttt{categorical\_\_period\_1} & First-quarter indicator \\
+\texttt{categorical\_\_period\_3} & Third-quarter indicator \\
+\texttt{binary\_\_first\_play\_of\_game} & First play of game indicator \\
+\texttt{binary\_missing\_\_missingindicator\_prev\_call\_1}
+& Missing previous-play indicator (1) \\
+\texttt{binary\_missing\_\_missingindicator\_prev\_call\_2}
+& Missing previous-play indicator (2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 
 % ------------------------------------------
@@ -672,12 +694,17 @@ All models were trained on the  1,395 plays from the 20 training games and evalu
 \begin{table}[H]
 \footnotesize
 \centering
-\caption{Hyperparameter search for the random forest, gradient boosting and neural network}
+\caption{Hyperparameter search for lasso logistic regression, random forest, gradient boosting and neural network}
 \label{tab:search}
 \begin{tabular}{p{0.11\textwidth} p{0.34\textwidth} p{0.09\textwidth} p{0.24\textwidth} p{0.08\textwidth}}
 \toprule
 \textbf{Model} & \textbf{Values searched} & \textbf{Settings} & \textbf{Selected} & \textbf{CV AUC} \\
 \midrule
+Lasso
+& $C$: 10 logarithmically spaced values from $10^{-3}$ to $10^2$
+& 10
+& $C$ = 2.154
+& 0.684 \\
 Random forest
 & Max depth 3, 5, 8, none; min.\ leaf size 1, 5, 10, 20; features per split $\sqrt{p}$ or half; 500 trees
 & 32 & Depth 8, leaf size 1, $\sqrt{p}$ features & 0.699 \\
@@ -704,9 +731,9 @@ Pass is the positive class and predictions use a probability threshold of 0.5. A
 \toprule
 \textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} & \textbf{Log loss} & \textbf{Brier} \\
 \midrule
-Null Model & 0.582 & 0.000 & 0.000 & 0.000 & -- & -- & -- \\
-Logistic regression  & 0.659 & 0.636 & 0.430 & 0.513 & 0.672 & 0.632 & 0.220 \\
-Lasso regression  & 0.638 & 0.593 & 0.424 & 0.495 & 0.653 & -- & -- \\
+Null Model & 0.582 & 0.000 & 0.000 & 0.000 & 0.500 & 0.680 & 0.243 \\
+Logistic regression  & 0.640 & 0.598 & 0.424 & 0.496 & 0.652 & 0.647 & 0.226 \\
+Lasso regression  & 0.638 & 0.593 & 0.424 & 0.495 & 0.653 & 0.646 & 0.226 \\
 Random forest & 0.667 & 0.627 & 0.500 & 0.556 & 0.679 & 0.631 & 0.220 \\
 Gradient boosting & 0.635 & 0.591 & 0.411 & 0.485 & 0.671 & 0.634 & 0.221 \\
 Neural network (mean of 10 starts) & 0.639 & 0.587 & 0.460 & 0.516 & 0.666 & -- & -- \\
@@ -714,7 +741,9 @@ Neural network (mean of 10 starts) & 0.639 & 0.587 & 0.460 & 0.516 & 0.666 & -- 
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:class_results} compares the models on the six test games. Every model beats the Null Model's accuracy of 0.582, but not by much. Random forest performed the best of all of the models. 
+Table~\ref{tab:class_results} compares the models on the six test games. Every model beats the Null Model's accuracy of 0.582, but not by much. Random forest performed the best of all of the models on 
+accuracy, precision, recall, F1, and AUC-ROC. 
+
 \subsubsection{ROC Curve Analysis}
 Figure~\ref{fig:roc} shows ROC curves on the test games. The AUC values of 0.666 to 0.679 mean that a randomly chosen pass is ranked above a randomly chosen run about two times out of three.
 
@@ -734,47 +763,108 @@ Figure~\ref{fig:roc} shows ROC curves on the test games. The AUC values of 0.666
 \end{figure}
 
 \subsubsection{Classification Feature Importance}
-Down, distance and time remaining are among the five most important features for all three models. \texttt{short\_yardage} ranks highly for the forest and the network, and \texttt{team\_prior\_pass\_rate\_down} for the forest and gradient boosting.
+\noindent\textbf{Permutation Feature Importance}
+Permutation feature importance measures how much a model's
+predictive performance decreases when the values of an
+individual feature are randomly shuffled. A larger drop
+in ROC AUC indicates that the model relies more heavily
+on that feature for its predictions. We used this method
+because it provides a consistent, model-independent way
+to evaluate feature importance across the different
+classification models. Importance was calculated using
+the held-out test games.
+
+Down and short yardage are among the most important
+features for both Logistic Regression and Lasso Logistic
+Regression. Down, distance, and time remaining also rank
+among the top five features across all five models.
+Short yardage ranks highly for the Random Forest and
+Neural Network, while team prior pass rate by down
+is important for Random Forest and Gradient Boosting
+
+
 \begin{table}[H]
-\footnotesize
 \centering
-\caption{Top five features by permutation importance (drop in test ROC AUC)}
+\scriptsize
+\caption{Top five features by permutation importance}
 \label{tab:class_fi}
-\begin{tabular}{p{0.07\textwidth} p{0.27\textwidth} p{0.27\textwidth} p{0.27\textwidth}}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{clcccc}
 \toprule
-\textbf{Rank} & \textbf{Random forest} & \textbf{Gradient boosting} & \textbf{Neural network} \\
+\textbf{Rank} &
+\textbf{Logistic Regression} &
+\textbf{Lasso Logistic} &
+\textbf{Random Forest} &
+\textbf{Gradient Boosting} &
+\textbf{Neural Network} \\
 \midrule
-1 & \texttt{down} (0.027) & \texttt{distance} (0.056) & \texttt{down} (0.052) \\
-2 & \texttt{team\_prior\_\allowbreak pass\_rate\_down} (0.020) & \texttt{sec\_left\_game} (0.040) & \texttt{distance} (0.027) \\
-3 & \texttt{distance} (0.017) & \texttt{down} (0.029) & \texttt{pass\_rate\_last5} (0.025) \\
-4 & \texttt{sec\_left\_game} (0.016) & \texttt{yardsToGoal} (0.014) & \texttt{short\_yardage} (0.023) \\
-5 & \texttt{short\_yardage} (0.015) & \texttt{team\_prior\_\allowbreak pass\_rate\_down} (0.012) & \texttt{sec\_left\_game} (0.017) \\
+1 & \texttt{down} (0.0675)
+  & \texttt{down} (0.0663)
+  & \texttt{down} (0.027)
+  & \texttt{distance} (0.056)
+  & \texttt{down} (0.052) \\
+
+2 & \texttt{short\_yardage} (0.0446)
+  & \texttt{short\_yardage} (0.0445)
+  & \texttt{team\_prior\_pass\_rate\_down} (0.020)
+  & \texttt{sec\_left\_game} (0.040)
+  & \texttt{distance} (0.027) \\
+
+3 & \texttt{sec\_left\_game} (0.0131)
+  & \texttt{red\_zone} (0.0127)
+  & \texttt{distance} (0.017)
+  & \texttt{down} (0.029)
+  & \texttt{pass\_rate\_last5} (0.025) \\
+
+4 & \texttt{red\_zone} (0.0123)
+  & \texttt{period} (0.0076)
+  & \texttt{sec\_left\_game} (0.016)
+  & \texttt{yardsToGoal} (0.014)
+  & \texttt{short\_yardage} (0.023) \\
+
+5 & \texttt{drive\_play\_num} (0.0059)
+  & \texttt{prev\_call\_3} (0.0059)
+  & \texttt{short\_yardage} (0.015)
+  & \texttt{team\_prior\_pass\_rate\_down} (0.012)
+  & \texttt{sec\_left\_game} (0.017) \\
 \bottomrule
 \end{tabular}
+}
 \end{table}
+
 
 \begin{figure}[H]
 \centering
 \begin{subfigure}{0.48\textwidth}
-\includegraphics[width=\textwidth]{classification_rf_permutation_importance.png}
-\caption{Random forest}
+\includegraphics[width=\textwidth]
+{classification_log_permutation_importance.png}
+\caption{Logistic Regression}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.48\textwidth}
-\includegraphics[width=\textwidth]{classification_nn_permutation_importance.png}
-\caption{Neural network}
+\includegraphics[width=\textwidth]
+{classification_lasso_permutation_importance.png}
+\caption{Lasso Logistic Regression}
 \end{subfigure}
-\caption{Permutation importance on the test games.}
+
+\medskip
+
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]
+{classification_rf_permutation_importance.png}
+\caption{Random Forest}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]
+{classification_nn_permutation_importance.png}
+\caption{Neural Network}
+\end{subfigure}
+
+\caption{Permutation importance on the held-out test games.}
+\label{fig:class_permutation_importance}
 \end{figure}
 
-\subsubsection{Team-Specific Comparisons}
-
-\guidance{
-Briefly discuss notable differences in predictive
-performance and feature importance between the
-Georgia-only and Indiana-only models. Relate these
-differences to potential variations in offensive tendencies.
-}
 
 % ------------------------------------------
 % 3.6 INTERPRETATION
