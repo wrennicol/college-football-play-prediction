@@ -644,17 +644,12 @@ the features associated with each team's play selection.
 % 4. REGRESSION: PPA
 % ==========================================
 
+
 \section{Regression: Predicted Points Added (PPA)}
 
-\guidance{
-This section focuses on predicting Predicted Points
-Added (PPA), a continuous measure of offensive play
-performance. The goal is to evaluate how accurately
-machine learning models can predict PPA using
-pre-snap information and identify the features
-most influential in those predictions.
-}
+The regression task aims to predict Predicted Points Added (PPA), a continuous measure of the expected scoring value contributed by an offensive play. The objective is to determine whether pre-snap information can provide useful predictions of play value and to evaluate the effectiveness of different regression techniques.
 
+The models use information available before the snap, including down, distance, field position, game situation, and historical offensive tendencies. Model performance is evaluated using the coefficient of determination ($R^2$), Root Mean Squared Error (RMSE), and Mean Absolute Error (MAE).
 
 % ------------------------------------------
 % 4.1 EXPLORATORY DATA ANALYSIS
@@ -662,12 +657,21 @@ most influential in those predictions.
 
 \subsection{Exploratory Data Analysis}
 
-\guidance{
-Examine the distribution of PPA and its relationships
-with individual predictor variables. Include relevant
-histograms, boxplots, scatterplots, simple regression
-analysis, correlation analysis, and outlier examination.
-}
+Exploratory data analysis was conducted to examine the distribution of PPA and identify relationships between the response variable and potential predictors.
+
+The distribution of PPA was examined using a histogram to evaluate its central tendency, spread, and potential skewness. Boxplots were also used to identify potential outliers and examine differences in PPA across categorical game situations, such as down and period.
+
+Scatterplots were used to investigate relationships between PPA and numerical predictors, including distance, yards to goal, time remaining, and previous play yards gained. Correlation analysis was conducted to identify relationships among numerical predictors and detect potential multicollinearity.
+
+The exploratory analysis helped identify relevant pre-snap features and informed the preprocessing and feature-selection decisions used in the regression models.
+
+% Add your EDA figures here:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\textwidth]{figures/ppa_distribution.png}
+%     \caption{Distribution of PPA observations.}
+% \end{figure}
+
 
 % ------------------------------------------
 % 4.2 DATA PREPROCESSING
@@ -675,39 +679,45 @@ analysis, correlation analysis, and outlier examination.
 
 \subsection{Data Preprocessing}
 
-\guidance{
-Describe the preprocessing steps applied to prepare
-the regression dataset for modeling. Discuss
-feature transformations, missing value treatment,
-categorical variable encoding, and any additional
-preprocessing required by the regression models.
-}
+The original play-by-play dataset was processed to create a regression dataset containing pre-snap information and the corresponding PPA value. The response variable was defined as \texttt{ppa}.
+
+Preprocessing focused on ensuring that the predictors represented information available before the offensive play occurred. Variables describing the outcome or characteristics of the current play were excluded to prevent data leakage.
+
+The data was divided into training and testing sets based on game identifiers. This ensured that observations from the same game could not appear in both datasets.
 
 \subsubsection{Feature Preparation}
 
-\guidance{
-Describe the final predictors used for regression,
-including any features removed, transformed, or
-engineered specifically for the regression task.
-}
+The regression models used three categories of predictors:
+
+\begin{itemize}
+    \item \textbf{Numerical features:} Distance, yards to goal, seconds remaining in the game, score differential, drive play number, previous play yards, recent pass rate, game-to-date pass rate, and historical team pass rates.
+    
+    \item \textbf{Binary features:} Home-team indicator, red-zone indicator, goal-to-go situation, short-yardage situation, two-minute situation, trailing-late indicator, first-play-of-game indicator, and previous-play indicators.
+    
+    \item \textbf{Categorical features:} Down and period.
+\end{itemize}
+
+Features describing the current play outcome, including yards gained and play type, were excluded because they would not be available before the snap. Game and drive identifiers were used for grouping observations rather than as predictive features.
 
 \subsubsection{Missing Values and Categorical Variables}
 
-\guidance{
-Explain how missing values were handled and how
-categorical predictors were encoded. Describe any
-scaling or transformations applied to numerical features.
-}
+Missing numerical values were handled using median imputation, while missing binary and categorical values were handled using most-frequent-value imputation.
+
+Categorical variables were converted into numerical representations using one-hot encoding. This created separate binary columns for the different categories of variables such as down and period. The first category was dropped to serve as the reference category and avoid redundant columns.
+
+Numerical predictors were standardized when required by the modeling pipeline. Standardization was particularly important for models involving polynomial features and regularization.
+
+For the spline regression experiment, selected numerical predictors were transformed using spline basis functions to capture nonlinear relationships. For the quadratic regression experiment, numerical predictors were expanded to include squared terms and pairwise interactions.
 
 \subsubsection{Training and Testing Split}
 
-\guidance{
-Describe how the data was divided into training and
-testing sets. Explain the game-based split and how
-it prevents plays from the same game appearing in
-both datasets.
-}
+The dataset was divided into training and testing observations using an 80/20 split based on game identifiers.
 
+A group-based splitting strategy was used so that all plays from an individual game remained in either the training or testing dataset. This prevented the models from being evaluated on plays from games they had already encountered during training.
+
+The initial regression experiments used 1,394 training observations and 378 testing observations. Subsequent spline and Ridge regression experiments used 1,372 training observations and 400 testing observations, representing 20 training games and 6 testing games.
+
+The game-based split provides a more realistic evaluation of the models' ability to generalize to previously unseen games.
 
 % ------------------------------------------
 % 4.3 MODELING TECHNIQUES
@@ -715,51 +725,83 @@ both datasets.
 
 \subsection{Modeling Techniques Chosen}
 
-\guidance{
-Introduce the regression models used in the study.
-Describe the general approach behind each model and
-the methodology used to predict PPA.
-}
+Four modeling approaches were investigated for predicting PPA: a Null Model, Multiple Linear Regression, Quadratic Regression, and additional regression experiments involving spline transformations and Ridge regularization.
+
+The models were selected to compare a simple baseline, an interpretable linear approach, and more flexible approaches capable of representing nonlinear relationships.
 
 \subsubsection{Null Model}
 
 \modelreason{
-Establishes a baseline by predicting the mean PPA
-of the training observations, allowing the predictive
-value of more sophisticated models to be evaluated.
+Establishes a baseline by predicting the mean PPA of the training observations, allowing the predictive value of more sophisticated models to be evaluated.
 }
 
 \modeldescription{
-Describe how the model uses the training response
-mean as the prediction for every observation.
+The Null Model predicts the mean PPA calculated from the training dataset for every observation in the testing dataset. It does not consider any predictor variables.
+
+A more sophisticated model should ideally achieve a lower RMSE and MAE and a higher $R^2$ than this baseline.
 }
 
 \subsubsection{Multiple Linear Regression}
 
 \modelreason{
-Provides a simple and interpretable baseline for
-examining the relationships between multiple predictors
-and PPA.
+Provides a simple and interpretable baseline for examining the relationships between multiple pre-snap predictors and PPA.
 }
 
 \modeldescription{
-Describe how multiple predictor variables are used
-to estimate a continuous response through a linear
-combination of features.
+Multiple Linear Regression models PPA as a linear combination of the selected predictor variables. Each coefficient represents the estimated change in PPA associated with a one-unit change in its corresponding predictor, holding the other predictors constant.
+
+The initial model was implemented using Ordinary Least Squares (OLS), with HC3 robust standard errors used for statistical inference. This allowed the significance of individual predictors to be examined while accounting for potential heteroskedasticity.
+
+The model achieved a training $R^2$ of 0.0539 and a testing $R^2$ of 0.0284. On the testing dataset, it achieved an RMSE of 1.2652 and an MAE of 0.8981.
+
+These results indicate that the model provides a small improvement over the Null Model, although its overall explanatory and predictive power remains limited.
+
+Several predictors were statistically significant at the 0.05 significance level, including third down, yards to goal, red-zone situation, recent pass rate, and the second previous-play indicator. These results suggest that certain game situations and historical offensive tendencies are associated with changes in PPA.
+
+However, these coefficients represent conditional associations rather than causal relationships.
 }
 
 \subsubsection{Quadratic Regression}
 
 \modelreason{
-Explores whether nonlinear relationships and interactions
-between predictors can explain additional variation
-in PPA beyond a standard linear model.
+Explores whether nonlinear relationships and interactions between predictors can explain additional variation in PPA beyond a standard linear model.
 }
 
 \modeldescription{
-Describe how squared terms and pairwise interaction
-terms extend the multiple linear regression model.
-}
+Quadratic Regression extends Multiple Linear Regression by incorporating squared numerical predictors and pairwise interaction terms.
+
+The ten numerical predictors were expanded to include their original values, squared terms, and pairwise interactions. Binary predictors were retained as individual features, while categorical predictors were one-hot encoded. This produced 82 expanded predictors.
+
+The model achieved a training $R^2$ of 0.1042, an RMSE of 1.2739, and an MAE of 0.9261. On the testing dataset, it achieved an $R^2$ of -0.0011, an RMSE of 1.2843, and an MAE of 0.9132.
+
+Although the model achieved a higher training $R^2$ than Multiple Linear Regression, its testing performance did not improve. The negative testing $R^2$ indicates that the model performed slightly worse than predicting the training-set mean for every testing observation.
+
+This difference between training and testing performance suggests overfitting. The additional polynomial and interaction terms allowed the model to capture patterns in the training data that did not generalize effectively to unseen games.
+
+The largest coefficients by absolute magnitude were examined to identify influential terms. However, coefficient magnitudes alone do not establish statistical significance, particularly when polynomial predictors are correlated.}
+
+% ------------------------------------------
+% 4.4 ADDITIONAL REGRESSION EXPERIMENTS
+% ------------------------------------------
+
+\subsection{Additional Regression Experiments}
+
+Additional experiments were conducted to investigate whether feature transformations and regularization could improve the predictive performance of the original regression models.
+
+\subsubsection{Quadratic Ridge Regression}
+
+Ridge regularization was introduced to the quadratic model to reduce overfitting caused by the expanded polynomial feature set.
+
+Ridge Regression adds a penalty to the model's loss function that discourages excessively large coefficients. The regularization parameter, $\alpha$, was selected using five-fold GroupKFold cross-validation, ensuring that observations from the same game remained together within each fold.
+
+The best-performing regularization parameter was $\alpha = 1000$, with a cross-validation RMSE of 1.3157.
+
+The resulting model achieved a training $R^2$ of 0.0704, an RMSE of 1.2831, and an MAE of 0.9206. Testing performance was an $R^2$ of 0.0109, an RMSE of 1.3314, and an MAE of 0.9578.
+
+Compared with the original Quadratic Regression, Ridge regularization improved testing $R^2$ from -0.0011 to 0.0109. However, testing RMSE and MAE increased, indicating that the model did not improve average prediction error.
+
+Overall, regularization reduced the model's training fit but did not produce a consistent improvement in testing performance.
+
 
 \subsubsection{Gradient Boosting (XGBoost)}
 
