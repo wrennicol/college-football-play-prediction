@@ -51,6 +51,13 @@
 \setlength{\parskip}{6pt}
 
 % Remove page numbers from table of contents
+% (redefines tocloft's internal command without its tagging step, which
+% stops the build on the second pass with some LaTeX versions)
+\makeatletter
+\def\@cftpnumoff#1{%
+    \@namedef{cft#1fillnum}##1{%
+        \cftparfillskip\@nameuse{cft#1afterpnum}\@nameuse{cft#1pnumfinal}\par}}
+\makeatother
 \cftpagenumbersoff{section}
 \cftpagenumbersoff{subsection}
 \cftpagenumbersoff{subsubsection}
@@ -1117,7 +1124,51 @@ Categorical variables were converted into numerical representations using one-ho
 
 Numerical predictors were standardized using \texttt{StandardScaler}. For the original Quadratic Regression model, standardization was performed before polynomial expansion. For Quadratic Ridge Regression, numerical predictors were standardized both before and after polynomial expansion. This was important because Ridge Regression penalizes coefficient magnitudes, making feature scaling particularly relevant.
 
+\subsubsection{Preprocessing for XGBoost and the Neural Network}
+
+XGBoost and the neural network need different preprocessing, which is summarized in Table~\ref{tab:xgb_nn_preprocessing}. Decision trees split on one feature at a time, so XGBoost does not need scaled inputs. It also handles missing values on its own by learning which side of each split they should go to. Because \texttt{down} and \texttt{period} have a natural order, XGBoost used them directly as numbers. Neural networks are sensitive to the scale of their inputs and cannot take missing values, so these features were fully prepared before training the network.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Preprocessing for XGBoost and the Neural Network Regressor}
+\label{tab:xgb_nn_preprocessing}
+\begin{tabular}{p{0.24\textwidth} p{0.26\textwidth} p{0.40\textwidth}}
+\toprule
+\textbf{Data} & \textbf{XGBoost} & \textbf{Neural Network} \\
+\midrule
+Numeric features
+& Used as is
+& Median imputation, missingness indicators, standardization \\
+
+\texttt{down}, \texttt{period}
+& Ordered numbers
+& One-hot encoding \\
+
+\texttt{prev\_call\_1/2/3}
+& Used as is
+& Most-frequent imputation, missingness indicators \\
+
+Other binary features
+& Used as is
+& Passthrough \\
+
+Missing values
+& Handled by the model
+& Imputed as described above \\
+
+Target (PPA)
+& Original scale
+& Standardized during training \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the neural network, all imputers and scalers were placed inside a \texttt{scikit-learn Pipeline}, so they were fit on training plays only and refit within each cross-validation fold. The one training play with a missing PPA value was dropped.
+
 \subsubsection{Training and Testing Split}
+
+XGBoost and the neural network used the existing \texttt{split} column, which keeps whole games together. This gives 1,394 training plays from 20 games and 378 testing plays from 6 games. This is the same split used by the Original Quadratic Regression.
 
 Two different training and testing configurations were used in the quadratic regression experiments.
 
@@ -1136,9 +1187,9 @@ Because the two quadratic experiments used different splits, their testing metri
 
 \subsection{Modeling Techniques Chosen}
 
-The regression experiments investigated a Null Model, Multiple Linear Regression, and two quadratic approaches: Original Quadratic Regression and Quadratic Ridge Regression.
+The regression experiments investigated a Null Model, Multiple Linear Regression, two quadratic approaches (Original Quadratic Regression and Quadratic Ridge Regression), Gradient Boosting with XGBoost, and a Neural Network Regressor.
 
-The models were selected to compare a simple baseline, an interpretable linear approach, and more flexible approaches capable of representing nonlinear relationships. The additional Ridge experiment also examined whether regularization could improve the generalization of a quadratic model.
+The models were selected to compare a simple baseline, an interpretable linear approach, and more flexible approaches capable of representing nonlinear relationships. The additional Ridge experiment also examined whether regularization could improve the generalization of a quadratic model. XGBoost and the neural network test whether models that learn nonlinear patterns and interactions on their own can find structure in PPA that the other models miss.
 
 \subsubsection{Null Model}
 
@@ -1250,15 +1301,44 @@ Overall, regularization reduced the model's training fit but did not produce a c
 
 \subsubsection{Gradient Boosting (XGBoost)}
 
-\modelreason{}
+\modelreason{
+Gradient Boosting was selected as a complex, high-performing model. It can capture nonlinear effects and interactions between pre-snap features without us having to build those terms by hand, as we did for the quadratic models.
+}
 
-\modeldescription{}
+\modeldescription{
+Gradient Boosting builds many small decision trees one at a time. It starts with a constant prediction, and each new tree is fit to correct the errors that are left over from the trees before it. Only a small fraction of each new tree is added to the model, which is controlled by the learning rate. The final prediction is the starting value plus the contributions from all of the trees. We used the XGBoost library.
+
+PPA has some extreme plays, such as turnovers and long touchdowns, that are very hard to predict before the snap. The usual squared error loss penalizes these large misses heavily, so a small number of plays can have a large effect on the model. For this reason we also tried the pseudo-Huber loss, where $r$ is the difference between the actual and predicted PPA and $\delta$ is left at its default of 1:
+
+\[
+L(r) = \delta^2
+\left(
+\sqrt{1 + \left(\frac{r}{\delta}\right)^2} - 1
+\right)
+\]
+
+For small errors it behaves like squared error, and for large errors it grows roughly linearly like absolute error. This limits how much any single extreme play can pull on the model. Cross-validation slightly favored the pseudo-Huber loss, with an RMSE of 1.3348 compared with 1.3396 for squared error. This difference is small compared with the variation between folds, so we treat it as a slight preference and not a clear advantage. With the pseudo-Huber loss, the starting prediction was set to the median training PPA, which is also less affected by extreme values.
+
+Controlling overfitting was important. With the library default settings, XGBoost had a training $R^2$ of 0.98 but a testing $R^2$ of $-0.107$, which means it memorized the training plays and did worse than the Null Model on new games. The tuned model uses 200 trees with a maximum depth of 4 and a learning rate of 0.02. It also requires a larger minimum leaf weight, applies L1 and L2 penalties, and gives each tree only part of the plays and features.
+
+The tuned model achieved a training $R^2$ of 0.0872, an RMSE of 1.2860, and an MAE of 0.8917. On the testing dataset, it achieved an $R^2$ of 0.0345, an RMSE of 1.2612, and an MAE of 0.8846.
+}
 
 \subsubsection{Neural Network Regressor}
 
-\modelreason{}
+\modelreason{
+The Neural Network was selected as the complex, time-consuming model. Its hidden layer can learn its own combinations of the input features, which lets us test whether extra flexibility finds patterns that the other models miss.
+}
 
-\modeldescription{}
+\modeldescription{
+The Neural Network Regressor is a three-layer network with an input layer, one hidden layer, and an output layer. After preprocessing, the 24 features become 38 inputs. Each node in the hidden layer takes a weighted combination of these inputs and applies an activation function, which allows the model to capture nonlinear relationships. The single output node gives the predicted PPA. We used \texttt{MLPRegressor} from \texttt{scikit-learn}.
+
+The selected network has 16 hidden nodes with the ReLU activation function, which returns zero for negative values and leaves positive values unchanged. The weights were fit with the Adam optimizer using a learning rate of 0.001 for 200 epochs, where one epoch is a full pass through the training plays. PPA was standardized during training and the predictions were converted back to the original PPA scale, so all results are reported in PPA units.
+
+This network has several hundred weights and only 1,394 training plays, so it could easily memorize noise. To prevent this, an L2 penalty $\alpha$ was placed on the weights. Larger values of $\alpha$ keep the weights small and make the model simpler. The best value was $\alpha = 10$, which is much stronger than the $\alpha = 0.1$ selected for the classification network. This is consistent with the weak signal in PPA. Our first search chose the largest value of $\alpha$ that we tried, so we added larger values of 30 and 100, and 10 was still the best.
+
+The model achieved a training $R^2$ of 0.0661, an RMSE of 1.3007, and an MAE of 0.9327. On the testing dataset, it achieved an $R^2$ of 0.0357, an RMSE of 1.2604, and an MAE of 0.8930.
+}
 
 % ------------------------------------------
 % 4.5 FEATURE SELECTION
@@ -1284,15 +1364,46 @@ The preprocessing analysis did not identify any zero-variance features or featur
 
 Other game-situation indicators, including red-zone, goal-to-go, short-yardage, two-minute, and trailing-late indicators, were retained because they represented contextual information available before a play.
 
+XGBoost and the neural network used all 24 retained features. This includes \texttt{sec\_left\_half}, which was not in the feature lists for the linear and quadratic models. No other features were removed while building these two models. Instead, overfitting was controlled through the tree settings and penalties in XGBoost and through the L2 penalty in the neural network. For categorical features, XGBoost used \texttt{down} and \texttt{period} as ordered numbers, while the neural network used one-hot encoding.
+
 \subsubsection{Feature Importance}
 
-Feature importance was examined using the coefficients produced by the regression models.
+For the linear and quadratic models, feature importance was examined using the coefficients. XGBoost and the neural network do not have coefficients that can be interpreted this way, so permutation importance was used.
 
 For Multiple Linear Regression, coefficient estimates and their HC3 robust p-values were examined. This allowed the direction, magnitude, and statistical significance of individual predictor relationships to be evaluated.
 
 For Original Quadratic Regression, the largest coefficients by absolute magnitude were examined to identify influential terms in the expanded polynomial feature space. However, coefficient magnitudes are not equivalent to statistical significance, and correlated polynomial terms can make individual coefficients difficult to interpret.
 
 For Quadratic Ridge Regression, the regularized coefficients were also saved and ranked by absolute magnitude. Because Ridge applies a penalty to coefficient estimates, these values describe the fitted regularized model rather than providing statistical significance tests.
+
+For XGBoost and the neural network, each feature was randomly shuffled in the test games 30 times, and we recorded the average increase in RMSE. A larger increase means the model relies more on that feature. A value near zero or below zero means the feature did not help predictions on the test games. Table~\ref{tab:reg_fi} shows the top five features for each model, and Figure~\ref{fig:reg_permutation_importance} compares the eight features with the highest average importance across the two models.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Top five features by permutation importance (increase in test RMSE)}
+\label{tab:reg_fi}
+\begin{tabular}{cll}
+\toprule
+\textbf{Rank} & \textbf{XGBoost} & \textbf{Neural Network} \\
+\midrule
+1 & \texttt{down} (0.0131) & \texttt{down} (0.0154) \\
+2 & \texttt{team\_prior\_pass\_rate\_down} (0.0080) & \texttt{score\_diff} (0.0069) \\
+3 & \texttt{distance} (0.0071) & \texttt{red\_zone} (0.0056) \\
+4 & \texttt{sec\_left\_half} (0.0042) & \texttt{distance} (0.0042) \\
+5 & \texttt{score\_diff} (0.0016) & \texttt{prev\_yards} (0.0034) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{regression_importance_xgb_vs_nn.png}
+\caption{Permutation importance for XGBoost (green) and the Neural Network (purple) on the held-out test games.}
+\label{fig:reg_permutation_importance}
+\end{figure}
+
+\texttt{down} was the most important feature in both models. After \texttt{down}, the two models ranked features differently. XGBoost relied more on the team's earlier pass rate for the current down and on distance, while the neural network relied more on score differential and the red-zone indicator. All of the importance values are small. The largest raises test RMSE by only about 0.015, compared with an overall RMSE of about 1.26. With only 378 test plays, the order of the features below \texttt{down} should not be taken as exact.
 
 % ------------------------------------------
 % 4.6 REPORTING OF RESULTS
@@ -1317,6 +1428,32 @@ Quadratic Ridge Regression created a separate group-based split using \texttt{Gr
 For Quadratic Ridge Regression, the regularization parameter was selected from seven candidate values using five-fold GroupKFold cross-validation. The best parameter was selected based on the lowest cross-validation RMSE.
 
 Both quadratic models saved their evaluation metrics, test predictions, residuals, and coefficient estimates. The scripts also generated visualizations of actual versus predicted PPA, prediction scatterplots, residuals, residual distributions, and the largest coefficients.
+
+XGBoost and the neural network were tuned using only the training games, with five-fold cross-validation grouped by game and scored by RMSE. Each validation fold held only games that the model had not seen. Table~\ref{tab:regression_search} shows the values searched and the selected settings. XGBoost used a random search with 60 settings for each of the two loss functions. The neural network used a grid search over all 200 combinations. Under the same folds, the Null Model had a cross-validation RMSE of 1.3464. After tuning, each model was refit on all training plays and evaluated on the six test games. A random seed of 42 was used.
+
+\begin{table}[H]
+\footnotesize
+\centering
+\caption{Hyperparameter search for XGBoost and the Neural Network Regressor}
+\label{tab:regression_search}
+\begin{tabular}{p{0.12\textwidth} p{0.40\textwidth} p{0.30\textwidth} p{0.08\textwidth}}
+\toprule
+\textbf{Model} & \textbf{Values searched} & \textbf{Selected} & \textbf{CV RMSE} \\
+\midrule
+XGBoost
+& Loss: squared error or pseudo-Huber; trees 50, 100, 200, 400; learning rate 0.01, 0.02, 0.05, 0.1; max depth 1--4; min.\ child weight 5, 10, 20, 40; row sampling 0.5, 0.7, 0.9; column sampling 0.5, 0.7, 0.9; L2 penalty 1, 5, 20, 50; L1 penalty 0, 0.5, 2
+& Pseudo-Huber; 200 trees; rate 0.02; depth 4; min.\ child weight 20; row sampling 0.7; column sampling 0.5; L2 50; L1 2
+& 1.3348 \\
+\midrule
+Neural network
+& Hidden nodes 4, 8, 16, 32; ReLU or tanh; $\alpha$ 0.1, 1, 10, 30, 100; 25, 50, 100, 200, 400 epochs
+& 16 nodes, ReLU, $\alpha = 10$, 200 epochs
+& 1.3324 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since the test set only has six games, we also ran two checks on how stable the XGBoost and neural network results are. First, each model was refit with 10 different random seeds. Second, we resampled the six test games with replacement 2,000 times and recalculated how much each model lowered RMSE compared with the Null Model. Whole games were resampled because plays from the same game are related. If the 95\% interval includes zero, we cannot say with confidence that the model beats the Null Model.
 
 \subsubsection{Evaluation Metrics}
 
@@ -1368,6 +1505,7 @@ Lower MAE values indicate smaller average prediction errors. Unlike RMSE, MAE do
 
 \begin{table}[H]
     \centering
+    \caption{Test Performance of Regression Models}
     \label{tab:model_results}
     \begin{tabular}{lccc}
         \hline
@@ -1378,8 +1516,8 @@ Lower MAE values indicate smaller average prediction errors. Unlike RMSE, MAE do
         Ridge Regression           & 0.0271  & 1.2660 & 0.9001 \\
         Original Quadratic Regression & -0.0011 & 1.2843 & 0.9132 \\
         Quadratic Ridge Regression & 0.0109  & 1.3314 & 0.9578 \\
-        XGBoost                     &         &        &        \\
-        Neural Network              &         &        &        \\
+        XGBoost                     & 0.0345  & 1.2612 & 0.8846 \\
+        Neural Network              & 0.0357  & 1.2604 & 0.8930 \\
         \hline
     \end{tabular}
 \end{table}
@@ -1396,11 +1534,50 @@ Lower MAE values indicate smaller average prediction errors. Unlike RMSE, MAE do
         Ridge Regression           & 0.0454 & 1.3151 & 0.9473 \\
         Original Quadratic Regression & 0.1042 & 1.2739 & 0.9261 \\
         Quadratic Ridge Regression & 0.0704 & 1.2831 & 0.9206 \\
-        XGBoost                     &        &        &        \\
-        Neural Network              &        &        &        \\
+        XGBoost                     & 0.0872 & 1.2860 & 0.8917 \\
+        Neural Network              & 0.0661 & 1.3007 & 0.9327 \\
         \hline
     \end{tabular}
 \end{table}
+
+\subsubsection{Stability of XGBoost and Neural Network Results}
+
+Table~\ref{tab:reg_stability} shows the cross-validation and stability results. The results in Tables~\ref{tab:model_results} and~\ref{tab:training_results} come from a single fit with a random seed of 42. The averages over 10 seeds are very close to these values, so the results do not depend much on the random seed. The choice of test games matters more. Both models lowered RMSE by about 0.024 compared with the Null Model. The interval for the neural network stays above zero, while the interval for XGBoost includes zero. These intervals come from only six games, so they should be read as rough estimates.
+
+\begin{table}[H]
+\small
+\centering
+\caption{Cross-validation and stability results for XGBoost and the Neural Network}
+\label{tab:reg_stability}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Measure} & \textbf{XGBoost} & \textbf{Neural Network} \\
+\midrule
+CV RMSE (Null Model: 1.3464) & 1.3348 & 1.3324 \\
+Test RMSE over 10 seeds (mean $\pm$ SD) & $1.2625 \pm 0.0018$ & $1.2618 \pm 0.0014$ \\
+Test $R^2$ over 10 seeds (mean $\pm$ SD) & $0.0326 \pm 0.0028$ & $0.0336 \pm 0.0022$ \\
+95\% interval for RMSE reduction vs.\ Null & $-0.013$ to $+0.066$ & $+0.005$ to $+0.043$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Predicted and Actual PPA}
+
+Figure~\ref{fig:reg_actual_predicted} shows the actual and predicted PPA for each test play, and Figure~\ref{fig:reg_scatter_residuals} shows predicted against actual values along with the residuals. XGBoost's predictions range from $-0.22$ to 0.84 and the neural network's range from $-0.27$ to 0.89, while the actual test values range from $-5.44$ to 7.00. Both models stay close to the Null Model and miss the large positive and negative plays. In the predicted versus actual plots, the points form a narrow vertical band instead of following the diagonal line. The residuals are centered near zero without a clear curved pattern, but their spread is large.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{report_regression_actual_vs_predicted.png}
+\caption{Actual PPA (black) and predicted PPA by test play for XGBoost (green) and the Neural Network (purple). The gray dashed line is the Null Model.}
+\label{fig:reg_actual_predicted}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{report_regression_scatter_residuals.png}
+\caption{Predicted versus actual PPA (left) and residuals versus predicted PPA (right) on the test games. The horizontal scales differ between the left and right panels.}
+\label{fig:reg_scatter_residuals}
+\end{figure}
 
 
 % ------------------------------------------
@@ -1409,13 +1586,33 @@ Lower MAE values indicate smaller average prediction errors. Unlike RMSE, MAE do
 
 \subsection{Interpretation of Results}
 
-\guidance{
-Interpret the regression results and discuss how well
-the models predict PPA. Identify important predictors,
-compare model performance against the Null baseline,
-and discuss the practical meaning and limitations
-of the findings.
-}
+\subsubsection{Model Performance}
+
+The regression results show that pre-snap information gives only a small amount of insight into PPA. Among the models evaluated on the shared split, the neural network and XGBoost had the highest testing $R^2$ and the lowest testing RMSE, followed closely by Multiple Linear Regression. However, even the best model explains less than 4\% of the variation in PPA on unseen games. The neural network lowered RMSE from 1.2841 to 1.2604 compared with the Null Model, which is an improvement of less than 2\%.
+
+The neural network and XGBoost should be treated as tied. Their testing RMSE values differ by only 0.0008, which is smaller than the change from using a different random seed. The neural network's improvement over the Null Model is somewhat more convincing because its bootstrap interval stays above zero, but this does not show that it is better than XGBoost. XGBoost had the lowest MAE (0.8846), which may be partly because the pseudo-Huber loss puts less weight on extreme plays.
+
+Making the model more complex did not automatically help. The Original Quadratic Regression had the highest training $R^2$ among the models in Table~\ref{tab:training_results}, but its testing $R^2$ was slightly below zero. The default XGBoost model was an even stronger example, with a training $R^2$ of 0.98 and a testing $R^2$ of $-0.107$. The flexible models only beat the Null Model on the test games once they were strongly restrained. The selected settings reflect this, with shallow trees, a small learning rate, and large penalties. Quadratic Ridge Regression was evaluated on a different set of test games, so its results cannot be directly compared with the other models.
+
+After tuning, the gap between training and testing $R^2$ was much smaller, going from 0.087 to 0.035 for XGBoost and from 0.066 to 0.036 for the neural network. The neural network's testing RMSE is lower than its training RMSE. This does not mean it predicts new games better than the training games. PPA was less spread out in the test games, with a standard deviation of 1.29 compared with 1.35 in training, so RMSE values should only be compared within the same set of plays. The cross-validation RMSE values were also only slightly better than the Null Model, which agrees with the test results.
+
+\subsubsection{Why PPA Is Difficult to Predict}
+
+A large part of the error comes from a small number of plays. The 18 test plays that were farthest from the training mean, about 5\% of the test set, account for about 44\% of the Null Model's squared error. Plays with very high or very low PPA include events such as long touchdowns and turnovers, which depend on execution after the snap. None of the pre-snap features describe how a play will actually unfold. Because of this, both models make cautious predictions close to the average. This is reasonable behavior when the signal is weak, but it means they cannot identify which play will be a big gain or a costly mistake.
+
+This also agrees with the exploratory analysis, where the best single feature explained only about 0.5\% of the variation in PPA. Combining the features and allowing nonlinear patterns raised the testing $R^2$ to about 0.036. XGBoost and the neural network scored higher than Multiple Linear Regression, but only slightly. This suggests that the main limit is the information in the data more than the type of model.
+
+\subsubsection{Influential Features}
+
+\texttt{down} was the most important feature for both XGBoost and the neural network, and the third-down indicator was also significant in the linear model. In the training data, average PPA was 0.17 on first down, 0.26 on second down, and 0.68 on third down. Third-down plays were also more spread out than first- and second-down plays. One possible reason is that converting a third down keeps a drive alive while failing usually ends it, so more expected points depend on the play. Fourth down averaged $-0.31$, but there were only 26 fourth-down training plays, so we do not draw conclusions from it. These are associations and do not show that the down itself causes a play to be more or less successful.
+
+Beyond \texttt{down}, distance, score differential, field position, and team tendencies added small amounts of information, but the two models did not agree on their order. Because the two models perform about the same while relying on these features differently, we do not think the data support a firm ranking after \texttt{down}.
+
+\subsubsection{Practical Meaning and Limitations}
+
+These models are not accurate enough to predict the value of an individual play, and they should not be used to choose which play to call. Their main use is to show that the game situation, especially the down, is related to PPA in a small but measurable way. A coaching staff could use this as background when studying certain situations, along with film and other knowledge about the matchup.
+
+The results also have limits. The test set has only 378 plays from six games, so small differences between models could change with a different set of games. The data only cover Georgia and Indiana for one season, so the patterns may not apply to other teams. Finally, play-by-play data does not include information such as formation, personnel, or defensive alignment, which may explain some of the variation that these models could not.
 
 
 % ==========================================

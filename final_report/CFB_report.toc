@@ -1,67 +1,74 @@
-\contentsline {section}{\numberline {1}Problem Statement}{3}{section.1}%
-\contentsline {subsection}{\numberline {1.1}Background and Motivation}{3}{subsection.1.1}%
-\contentsline {subsection}{\numberline {1.2}Problem Definition}{3}{subsection.1.2}%
-\contentsline {subsection}{\numberline {1.3}Practical Significance}{3}{subsection.1.3}%
-\contentsline {section}{\numberline {2}Collection and Description of Datasets}{4}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Data Sources and Collection}{4}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Dataset Overview}{4}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Feature Descriptions}{5}{subsection.2.3}%
-\contentsline {subsection}{\numberline {2.4}Response Variables}{7}{subsection.2.4}%
-\contentsline {subsubsection}{\numberline {2.4.1}Classification: Play Selection}{7}{subsubsection.2.4.1}%
-\contentsline {subsubsection}{\numberline {2.4.2}Regression: Predicted Points Added (PPA)}{7}{subsubsection.2.4.2}%
-\contentsline {section}{\numberline {3}Classification: Play Selection}{7}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Exploratory Data Analysis}{7}{subsection.3.1}%
-\contentsline {paragraph}{Class balance \& Team differences.}{7}{section*.4}%
-\contentsline {paragraph}{Down \& distance.}{8}{section*.6}%
-\contentsline {paragraph}{Time \& score.}{8}{section*.8}%
-\contentsline {paragraph}{Individual features.}{9}{section*.9}%
-\contentsline {paragraph}{Correlation and feature selection.}{9}{section*.12}%
-\contentsline {subsection}{\numberline {3.2}Data Preprocessing}{10}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}Modeling Techniques Chosen}{11}{subsection.3.3}%
-\contentsline {subsubsection}{\numberline {3.3.1}Null Model}{11}{subsubsection.3.3.1}%
-\contentsline {subsubsection}{\numberline {3.3.2}Logistic Regression}{11}{subsubsection.3.3.2}%
-\contentsline {subsubsection}{\numberline {3.3.3}Lasso Logistic Regression}{12}{subsubsection.3.3.3}%
-\contentsline {subsubsection}{\numberline {3.3.4}Random Forest Classifier}{12}{subsubsection.3.3.4}%
-\contentsline {subsubsection}{\numberline {3.3.5}Gradient Boosting Classifier}{12}{subsubsection.3.3.5}%
-\contentsline {subsubsection}{\numberline {3.3.6}Three-Layer Neural Network Classifier}{13}{subsubsection.3.3.6}%
-\contentsline {subsection}{\numberline {3.4}Feature Selection}{13}{subsection.3.4}%
-\contentsline {subsubsection}{\numberline {3.4.1}Features Eliminated}{13}{subsubsection.3.4.1}%
-\contentsline {subsubsection}{\numberline {3.4.2}Lasso Feature Selection}{13}{subsubsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.5}Reporting of Results}{14}{subsection.3.5}%
-\contentsline {subsubsection}{\numberline {3.5.1}Experimental Setup}{14}{subsubsection.3.5.1}%
-\contentsline {subsubsection}{\numberline {3.5.2}Evaluation Metrics}{14}{subsubsection.3.5.2}%
-\contentsline {subsubsection}{\numberline {3.5.3}Model Performance Comparison}{15}{subsubsection.3.5.3}%
-\contentsline {subsubsection}{\numberline {3.5.4}ROC Curve Analysis}{15}{subsubsection.3.5.4}%
-\contentsline {subsubsection}{\numberline {3.5.5}Classification Feature Importance}{16}{subsubsection.3.5.5}%
-\contentsline {subsection}{\numberline {3.6}Interpretation of Results}{17}{subsection.3.6}%
-\contentsline {subsubsection}{\numberline {3.6.1}Model Performance}{17}{subsubsection.3.6.1}%
-\contentsline {subsubsection}{\numberline {3.6.2}Influential Features and Offensive Tendencies}{18}{subsubsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.7}Extended Analysis: Team-Specific Comparisons}{18}{subsection.3.7}%
-\contentsline {subsubsection}{\numberline {3.7.1}Model Performance}{19}{subsubsection.3.7.1}%
-\contentsline {subsubsection}{\numberline {3.7.2}Feature Importance}{20}{subsubsection.3.7.2}%
-\contentsline {section}{\numberline {4}Regression: Predicted Points Added (PPA)}{20}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Exploratory Data Analysis}{21}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Data Preprocessing}{21}{subsection.4.2}%
-\contentsline {subsubsection}{\numberline {4.2.1}Feature Preparation}{21}{subsubsection.4.2.1}%
-\contentsline {subsubsection}{\numberline {4.2.2}Missing Values and Categorical Variables}{22}{subsubsection.4.2.2}%
-\contentsline {subsubsection}{\numberline {4.2.3}Training and Testing Split}{22}{subsubsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.3}Modeling Techniques Chosen}{23}{subsection.4.3}%
-\contentsline {subsubsection}{\numberline {4.3.1}Null Model}{23}{subsubsection.4.3.1}%
-\contentsline {subsubsection}{\numberline {4.3.2}Multiple Linear Regression}{23}{subsubsection.4.3.2}%
-\contentsline {subsubsection}{\numberline {4.3.3}Original Quadratic Regression}{24}{subsubsection.4.3.3}%
-\contentsline {subsubsection}{\numberline {4.3.4}Quadratic Ridge Regression}{25}{subsubsection.4.3.4}%
-\contentsline {subsubsection}{\numberline {4.3.5}Gradient Boosting (XGBoost)}{26}{subsubsection.4.3.5}%
-\contentsline {subsubsection}{\numberline {4.3.6}Neural Network Regressor}{26}{subsubsection.4.3.6}%
-\contentsline {subsection}{\numberline {4.4}Feature Selection}{26}{subsection.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.1}Features Eliminated}{27}{subsubsection.4.4.1}%
-\contentsline {subsubsection}{\numberline {4.4.2}Feature Importance}{27}{subsubsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.5}Reporting of Results}{27}{subsection.4.5}%
-\contentsline {subsubsection}{\numberline {4.5.1}Experimental Setup}{28}{subsubsection.4.5.1}%
-\contentsline {subsubsection}{\numberline {4.5.2}Evaluation Metrics}{28}{subsubsection.4.5.2}%
-\contentsline {subsubsection}{\numberline {4.5.3}Model Performance Comparison}{29}{subsubsection.4.5.3}%
-\contentsline {subsection}{\numberline {4.6}Interpretation of Results}{30}{subsection.4.6}%
-\contentsline {section}{\numberline {5}Recommendations of Study}{30}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Classification Recommendations}{30}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Regression Recommendations}{31}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Limitations}{31}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Future Improvements}{31}{subsection.5.4}%
+\contentsline {section}{\numberline {1}Problem Statement}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Background and Motivation}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Problem Definition}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Practical Significance}{4}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Collection and Description of Datasets}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Data Sources and Collection}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Dataset Overview}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Feature Descriptions}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Response Variables}{8}{subsection.2.4}%
+\contentsline {subsubsection}{\numberline {2.4.1}Classification: Play Selection}{8}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}Regression: Predicted Points Added (PPA)}{8}{subsubsection.2.4.2}%
+\contentsline {section}{\numberline {3}Classification: Play Selection}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Exploratory Data Analysis}{8}{subsection.3.1}%
+\contentsline {paragraph}{Class balance \& Team differences.}{8}{section*.4}%
+\contentsline {paragraph}{Down \& distance.}{9}{section*.6}%
+\contentsline {paragraph}{Time \& score.}{9}{section*.8}%
+\contentsline {paragraph}{Individual features.}{10}{section*.9}%
+\contentsline {paragraph}{Correlation and feature selection.}{10}{section*.12}%
+\contentsline {subsection}{\numberline {3.2}Data Preprocessing}{11}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Modeling Techniques Chosen}{12}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Null Model}{12}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Logistic Regression}{12}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}Lasso Logistic Regression}{13}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}Random Forest Classifier}{13}{subsubsection.3.3.4}%
+\contentsline {subsubsection}{\numberline {3.3.5}Gradient Boosting Classifier}{13}{subsubsection.3.3.5}%
+\contentsline {subsubsection}{\numberline {3.3.6}Three-Layer Neural Network Classifier}{14}{subsubsection.3.3.6}%
+\contentsline {subsection}{\numberline {3.4}Feature Selection}{14}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Features Eliminated}{14}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Lasso Feature Selection}{14}{subsubsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.5}Reporting of Results}{15}{subsection.3.5}%
+\contentsline {subsubsection}{\numberline {3.5.1}Experimental Setup}{15}{subsubsection.3.5.1}%
+\contentsline {subsubsection}{\numberline {3.5.2}Evaluation Metrics}{15}{subsubsection.3.5.2}%
+\contentsline {subsubsection}{\numberline {3.5.3}Model Performance Comparison}{16}{subsubsection.3.5.3}%
+\contentsline {subsubsection}{\numberline {3.5.4}ROC Curve Analysis}{16}{subsubsection.3.5.4}%
+\contentsline {subsubsection}{\numberline {3.5.5}Classification Feature Importance}{17}{subsubsection.3.5.5}%
+\contentsline {subsection}{\numberline {3.6}Interpretation of Results}{18}{subsection.3.6}%
+\contentsline {subsubsection}{\numberline {3.6.1}Model Performance}{18}{subsubsection.3.6.1}%
+\contentsline {subsubsection}{\numberline {3.6.2}Influential Features and Offensive Tendencies}{19}{subsubsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.7}Extended Analysis: Team-Specific Comparisons}{19}{subsection.3.7}%
+\contentsline {subsubsection}{\numberline {3.7.1}Model Performance}{20}{subsubsection.3.7.1}%
+\contentsline {subsubsection}{\numberline {3.7.2}Feature Importance}{21}{subsubsection.3.7.2}%
+\contentsline {section}{\numberline {4}Regression: Predicted Points Added (PPA)}{21}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Exploratory Data Analysis}{22}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Data Preprocessing}{22}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Feature Preparation}{22}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Missing Values and Categorical Variables}{23}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Preprocessing for XGBoost and the Neural Network}{23}{subsubsection.4.2.3}%
+\contentsline {subsubsection}{\numberline {4.2.4}Training and Testing Split}{24}{subsubsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.3}Modeling Techniques Chosen}{25}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Null Model}{25}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Multiple Linear Regression}{25}{subsubsection.4.3.2}%
+\contentsline {subsubsection}{\numberline {4.3.3}Original Quadratic Regression}{26}{subsubsection.4.3.3}%
+\contentsline {subsubsection}{\numberline {4.3.4}Quadratic Ridge Regression}{27}{subsubsection.4.3.4}%
+\contentsline {subsubsection}{\numberline {4.3.5}Gradient Boosting (XGBoost)}{28}{subsubsection.4.3.5}%
+\contentsline {subsubsection}{\numberline {4.3.6}Neural Network Regressor}{29}{subsubsection.4.3.6}%
+\contentsline {subsection}{\numberline {4.4}Feature Selection}{29}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Features Eliminated}{30}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Feature Importance}{30}{subsubsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.5}Reporting of Results}{32}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}Experimental Setup}{32}{subsubsection.4.5.1}%
+\contentsline {subsubsection}{\numberline {4.5.2}Evaluation Metrics}{34}{subsubsection.4.5.2}%
+\contentsline {subsubsection}{\numberline {4.5.3}Model Performance Comparison}{35}{subsubsection.4.5.3}%
+\contentsline {subsubsection}{\numberline {4.5.4}Stability of XGBoost and Neural Network Results}{35}{subsubsection.4.5.4}%
+\contentsline {subsubsection}{\numberline {4.5.5}Predicted and Actual PPA}{36}{subsubsection.4.5.5}%
+\contentsline {subsection}{\numberline {4.6}Interpretation of Results}{38}{subsection.4.6}%
+\contentsline {subsubsection}{\numberline {4.6.1}Model Performance}{38}{subsubsection.4.6.1}%
+\contentsline {subsubsection}{\numberline {4.6.2}Why PPA Is Difficult to Predict}{39}{subsubsection.4.6.2}%
+\contentsline {subsubsection}{\numberline {4.6.3}Influential Features}{40}{subsubsection.4.6.3}%
+\contentsline {subsubsection}{\numberline {4.6.4}Practical Meaning and Limitations}{40}{subsubsection.4.6.4}%
+\contentsline {section}{\numberline {5}Recommendations of Study}{40}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Classification Recommendations}{40}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Regression Recommendations}{41}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Limitations}{41}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Future Improvements}{42}{subsection.5.4}%
