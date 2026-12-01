@@ -141,10 +141,10 @@
 \section{Problem Statement}
 
 \subsection{Background and Motivation}
-College football is a highly strategic sport in which offensive play selection is influence 
-by a variety of game situations. Factors such as down and stiance, score differential, and previous 
+College football is a highly strategic sport in which offensive play selection is influenced 
+by a variety of game situations. Factors such as down and distance, score differential, and previous 
 plays can all play a role in whether a team chooses to pass or rush the ball and ultimately affect its 
-offensive performance. Predicted Points Added (PPA) measure the imapct of an individual play on a team's 
+offensive performance. Predicted Points Added (PPA) measures the imapct of an individual play on a team's 
 expected scoring potential. Examining both play selection and PPA provides insight into both offensive 
 decision-making and play outcomes.
 
@@ -233,7 +233,7 @@ Georgia.
 \subsection{Feature Descriptions}
 All of the predictors describe information known before the snap. Features that are built with earlier plays exclude the current play. No outcome of a current play enters the prediction. Table~\ref{tab:features} groups the 25 candidate features by type.
 
-Some features are missing due to the nature of the plays. For example the first offensive play of the game will have no history features. This also follow with for a first game there are no team tendencies yet, which is why they are missing for 165 of the 1,395 training plays. Team and opponent names, game and drive identifiers, and the clock and kickoff time were not used as predictors. Outcome columns (\texttt{yardsGained}, \texttt{ppa}, \texttt{playType} and the play description) were kept only as targets or for reading individual rows.
+Some features are missing due to the nature of the plays. For example, the first offensive play of the game will have no history features. For a first game, there are no team tendencies yet, which is why they are missing for 165 of the 1,395 training plays. Team and opponent names, game and drive identifiers, and the clock and kickoff time were not used as predictors. Outcome columns (\texttt{yardsGained}, \texttt{ppa}, \texttt{playType} and the play description) were kept only as targets or for reading individual rows.
 
 \begin{table}[H]
 \small
@@ -653,10 +653,10 @@ excessive missingness.
 \subsubsection{Lasso Feature Selection}
 
 Lasso Logistic Regression was chosen for its feature-selection abilities using 
-the L1 loss penalty. Regularization shrinks coefficients, and less influenctial 
+the L1 loss penalty. Regularization shrinks coefficients, and less influential 
 coefficients may be driven to exactly zero. This effectively excludes these features 
 from the model because they didn't provide enough predictive value under 
-the selected regularization strength. Five features received coefficeints of zero. These included two encoded
+the selected regularization strength. Five features received coefficients of zero. These included two encoded
 quarter categories, one binary game-situation feature,
 and two indicators representing missing historical
 play information.
@@ -778,9 +778,10 @@ the held-out test games.
 
 Down and short yardage are among the most important
 features for both Logistic Regression and Lasso Logistic
-Regression. Down and time remaining consistently rank among the top 
+Regression. Down consistently ranks among the top 
 five features across all five models, while distance is particularly 
-influential for the tree-based models and Neural Network
+influential for the tree-based models and Neural Networks. Time remaining was 
+also influential. 
 Short yardage ranks highly for the Random Forest and
 Neural Network, while team prior pass rate by down
 is important for Random Forest and Gradient Boosting
@@ -994,7 +995,7 @@ indicating a stronger ability to distinguish between passing and rushing plays.
 However, its recall is relatively low (0.425), meaning it misses a considerable 
 proportion of actual passing plays.
 
-Georgia's models produce lower ROC AUC values, ranging from 0.616 to 0.626. Down and time remaining consistently rank among the top five features across all five models, while distance is particularly influential for the tree-based models and Neural Network
+Georgia's models produce lower ROC AUC values, ranging from 0.616 to 0.626. 
 Its Neural Network performs best in terms of recall (0.498) and F1 score (0.501), 
 suggesting a better balance between identifying passing plays and limiting 
 false positive predictions. Overall, these results suggest that play selection 
@@ -1622,7 +1623,7 @@ The results also have limits. The test set has only 378 plays from six games, so
 \section{Recommendations of Study}
 
 \subsection{Classification Recommendations}
-Down in the strongest predictor for offensive play selection. It ranked first in the logistic regression, lasso, random forest, and neural network models, and third in gradient boosting. In addition to down, distance, short yardage, and remaining time also ranked high among models. There are two situations to pay high attention to:
+Down is the strongest predictor for offensive play selection. It ranked first in the logistic regression, lasso, random forest, and neural network models, and third in gradient boosting. In addition to down, distance, short yardage, and remaining time also ranked high among models. There are two situations to pay high attention to:
 
 \begin{itemize}
     \item \textbf{Third and long.} In the training data, teams passed 77\% of the time on third down with 7 or more yards to go, compared with 28\% on third down with 0 to 3 yards. Defenses can expect a pass in the first case, and offenses should recognize it as a situation where they are predictable.
