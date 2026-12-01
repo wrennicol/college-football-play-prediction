@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796165086.37393 "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" "CFB_report.pdf" "CFB_report" 1796165088.42149 0
+["pdflatex"] 1796165164.69077 "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" "CFB_report.pdf" "CFB_report" 1796165166.65836 0
   "../reports/figures/01_overview_teams.png" 1794606289.96367 91952 658ce8e77d1004705df19c0c8a95bde2 ""
   "../reports/figures/04_boxplots_by_play_call.png" 1794606292.51033 127763 47819110514eda2a1ea9383505f21968 ""
   "../reports/figures/05_pass_rate_down_by_distance.png" 1794606296.16477 63897 dc47df339df4d703323bbd406a603ea2 ""
@@ -12,7 +12,7 @@
   "../reports/figures/regression_importance_xgb_vs_nn.png" 1796140538.31868 57446 98f139d25069861adefc605694b01b6e ""
   "../reports/figures/report_regression_actual_vs_predicted.png" 1796140538.31971 265334 4e4bd3744c584d4d09f9bb1893d12b13 ""
   "../reports/figures/report_regression_scatter_residuals.png" 1796140538.32095 374301 a304293302c44fbf8dfbfb807c6fdcf4 ""
-  "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" 1796165086.07898 86662 f2d73eac05f4e5a7acac449174a08856 ""
+  "/Users/gracynkim/Desktop/school/fall '26/CSCI 6360/college-football-play-prediction/final_report/CFB_report.tex" 1796165164.51603 86662 256fef3f428fa8f2bcd542b13b6fbb83 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm" 1136768653 1536 02c06700a42be0f5a28664c7273f82e7 ""
@@ -132,10 +132,10 @@
   "/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1739125875.49424 5467645 128b85b7cde5f5edc5cb7f1dd7ff8736 ""
   "/usr/local/texlive/2024/texmf-var/web2c/pdftex/pdflatex.fmt" 1739125872 8221438 789e15477bb13430e6c9109050fcea36 ""
   "/usr/local/texlive/2024/texmf.cnf" 1710266656 577 e590dabc9e28c5b61546e15f63eebcdf ""
-  "CFB_report.aux" 1796165088.34393 18344 4163acff7885101f4499052f455611a6 "pdflatex"
-  "CFB_report.out" 1796165088.3454 13253 6f6383add1128220b4be70669ee7a4ad "pdflatex"
-  "CFB_report.tex" 1796165086.07898 86662 f2d73eac05f4e5a7acac449174a08856 ""
-  "CFB_report.toc" 1796165088.34567 7004 c6da3c62bb4a7f1e219b02215e2af044 "pdflatex"
+  "CFB_report.aux" 1796165166.58988 18344 4163acff7885101f4499052f455611a6 "pdflatex"
+  "CFB_report.out" 1796165166.5914 13253 6f6383add1128220b4be70669ee7a4ad "pdflatex"
+  "CFB_report.tex" 1796165164.51603 86662 256fef3f428fa8f2bcd542b13b6fbb83 ""
+  "CFB_report.toc" 1796165166.59164 7004 c6da3c62bb4a7f1e219b02215e2af044 "pdflatex"
   (generated)
   "CFB_report.aux"
   "CFB_report.log"
